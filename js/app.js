@@ -15,6 +15,22 @@ let selectedRoomIds = [];
 let selectedCategoryIds = [];
 let allComplaints = [];
 
+function iconSvg(name, size = 16) {
+  if (typeof window.riIcon === 'function') {
+    return window.riIcon(name, size);
+  }
+  return '';
+}
+
+function getTierIconName(tierCode) {
+  const t = (tierCode || 'D').toUpperCase();
+  if (t === 'S') return 'trophy';
+  if (t === 'A') return 'award';
+  if (t === 'B') return 'medal';
+  if (t === 'C') return 'zap';
+  return 'wrench';
+}
+
 // ==========================================
 // TOAST NOTIFICATION
 // ==========================================
@@ -27,10 +43,11 @@ function showToast(message, type = 'info') {
 
   const toast = document.createElement('div');
   toast.className = 'toast ' + type;
-  const icon = type === 'success' ? '✅' : (type === 'error' ? '❌' : 'ℹ️');
+  const iconName = type === 'success' ? 'checkCircle' : (type === 'error' ? 'xCircle' : 'info');
+  const iconColor = type === 'success' ? 'var(--success)' : (type === 'error' ? 'var(--danger)' : 'var(--primary-light)');
 
   toast.innerHTML = `
-    <span style="font-size: 1.2rem;">${icon}</span>
+    <span style="color: ${iconColor}; display: inline-flex;">${iconSvg(iconName, 18)}</span>
     <span style="flex: 1;">${message}</span>
   `;
 
@@ -110,7 +127,7 @@ function applyTheme(theme) {
   document.querySelectorAll('.theme-toggle-btn').forEach(btn => {
     const iconEl = btn.querySelector('.theme-icon');
     const labelEl = btn.querySelector('.theme-label');
-    if (iconEl) iconEl.textContent = isLight ? '☀️' : '🌙';
+    if (iconEl) iconEl.innerHTML = iconSvg(isLight ? 'sun' : 'moon', 15);
     if (labelEl) labelEl.textContent = isLight ? 'Light' : 'Dark';
     btn.setAttribute('title', isLight ? 'Switch to Dark Mode' : 'Switch to Light Mode');
   });
@@ -199,7 +216,7 @@ document.addEventListener('DOMContentLoaded', () => {
       navUserBadge.style.display = 'inline-flex';
       navUserBadge.className = 'nav-user-badge';
       navUserBadge.innerHTML = `
-        <span>👤 ${currentUser.name || 'User'}</span>
+        <span style="display: inline-flex; align-items: center; gap: 6px;">${iconSvg('user', 14)} ${currentUser.name || 'User'}</span>
         <span class="role-pill">${(currentUser.role || 'STUDENT').toUpperCase()}</span>
       `;
     }
@@ -237,14 +254,22 @@ document.addEventListener('DOMContentLoaded', () => {
       const password = document.getElementById('password').value;
       const btn = loginForm.querySelector('button[type="submit"]');
 
+      const originalBtnHtml = btn.innerHTML;
       btn.disabled = true;
-      btn.innerHTML = '<span>⏳ Signing in...</span>';
+      btn.innerHTML = `${iconSvg('clock', 16)} <span>Signing in...</span>`;
 
       try {
-        const res = await fetch(`${API_URL}/auth/login`, {
+        const portalRole = loginForm.getAttribute('data-portal-role');
+        const loginPayload = { email, password };
+        if (portalRole) {
+          loginPayload.role = portalRole;
+        }
+
+        const endpoint = portalRole ? `${API_URL}/auth/login/${portalRole.toLowerCase()}` : `${API_URL}/auth/login`;
+        const res = await fetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, password })
+          body: JSON.stringify(loginPayload)
         });
         const data = await res.json();
 
@@ -256,12 +281,12 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
           showToast(data.message || 'Invalid email or password.', 'error');
           btn.disabled = false;
-          btn.innerHTML = 'Sign In';
+          btn.innerHTML = originalBtnHtml;
         }
       } catch (err) {
         showToast('Cannot connect to backend server.', 'error');
         btn.disabled = false;
-        btn.innerHTML = 'Sign In';
+        btn.innerHTML = originalBtnHtml;
       }
     });
   }
@@ -299,10 +324,10 @@ document.addEventListener('DOMContentLoaded', () => {
       copyToClipboard().then(() => {
         const iconEl = btn.querySelector('.copy-icon');
         const textEl = btn.querySelector('.copy-text');
-        const prevIcon = iconEl ? iconEl.textContent : '📋';
+        const prevIconHtml = iconEl ? iconEl.innerHTML : iconSvg('copy', 13);
         const prevText = textEl ? textEl.textContent : 'Copy';
 
-        if (iconEl) iconEl.textContent = '✓';
+        if (iconEl) iconEl.innerHTML = iconSvg('check', 13);
         if (textEl) textEl.textContent = 'Copied!';
         btn.classList.add('copied');
 
@@ -324,7 +349,7 @@ document.addEventListener('DOMContentLoaded', () => {
         showToast(`Copied: ${textToCopy}`, 'success');
 
         setTimeout(() => {
-          if (iconEl) iconEl.textContent = prevIcon;
+          if (iconEl) iconEl.innerHTML = prevIconHtml;
           if (textEl) textEl.textContent = prevText;
           btn.classList.remove('copied');
         }, 1600);
@@ -438,9 +463,7 @@ async function initReportForm(token, form) {
   const descCountEl = document.getElementById('descCharCount');
   const photoEl = document.getElementById('reportPhotoUrl');
   const photoWrap = document.getElementById('photoPreviewWrap');
-  const photoThumb = document.getElementById('photoPreviewThumb');
   const photoText = document.getElementById('photoPreviewUrlText');
-  const btnSamplePhoto = document.getElementById('btnSamplePhoto');
   const btnRemovePhoto = document.getElementById('btnRemovePhoto');
   const summaryCalcText = document.getElementById('summaryCalculationText');
   const summaryTicketsBadge = document.getElementById('summaryTotalTicketsBadge');
@@ -469,23 +492,23 @@ async function initReportForm(token, form) {
     return 'OTHER';
   }
 
-  // Helper to get category icon
+  // Helper to get category vector icon name
   function getCategoryIcon(name) {
     const n = (name || '').toLowerCase();
-    if (n.includes('electric') || n.includes('light') || n.includes('fan') || n.includes('switch')) return '⚡';
-    if (n.includes('hvac') || n.includes('ac') || n.includes('cool') || n.includes('air')) return '❄️';
-    if (n.includes('it') || n.includes('network') || n.includes('wifi') || n.includes('router')) return '💻';
-    if (n.includes('multimedia') || n.includes('projector') || n.includes('av') || n.includes('sound')) return '📽️';
-    if (n.includes('plumb') || n.includes('washroom') || n.includes('drain')) return '💧';
-    if (n.includes('drink') || n.includes('purifier') || n.includes('cooler')) return '🚰';
-    if (n.includes('carpent') || n.includes('furniture') || n.includes('chair') || n.includes('desk')) return '🪑';
-    if (n.includes('civil') || n.includes('struct') || n.includes('door') || n.includes('window')) return '🚪';
-    if (n.includes('elevator') || n.includes('lift')) return '🛗';
-    if (n.includes('cctv') || n.includes('security') || n.includes('surveillance')) return '📹';
-    if (n.includes('fire') || n.includes('alarm') || n.includes('extinguish')) return '🧯';
-    if (n.includes('clean') || n.includes('housekeep') || n.includes('sanitat')) return '🧹';
-    if (n.includes('generator') || n.includes('ups') || n.includes('power')) return '🔋';
-    return '🛠️';
+    if (n.includes('electric') || n.includes('light') || n.includes('fan') || n.includes('switch')) return 'zap';
+    if (n.includes('hvac') || n.includes('ac') || n.includes('cool') || n.includes('air')) return 'snowflake';
+    if (n.includes('it') || n.includes('network') || n.includes('wifi') || n.includes('router')) return 'wifi';
+    if (n.includes('multimedia') || n.includes('projector') || n.includes('av') || n.includes('sound')) return 'monitor';
+    if (n.includes('plumb') || n.includes('washroom') || n.includes('drain')) return 'droplets';
+    if (n.includes('drink') || n.includes('purifier') || n.includes('cooler')) return 'droplets';
+    if (n.includes('carpent') || n.includes('furniture') || n.includes('chair') || n.includes('desk')) return 'armchair';
+    if (n.includes('civil') || n.includes('struct') || n.includes('door') || n.includes('window')) return 'doorOpen';
+    if (n.includes('elevator') || n.includes('lift')) return 'building';
+    if (n.includes('cctv') || n.includes('security') || n.includes('surveillance')) return 'camera';
+    if (n.includes('fire') || n.includes('alarm') || n.includes('extinguish')) return 'flame';
+    if (n.includes('clean') || n.includes('housekeep') || n.includes('sanitat')) return 'sparkles';
+    if (n.includes('generator') || n.includes('ups') || n.includes('power')) return 'batteryCharging';
+    return 'wrench';
   }
 
   // 1. Fetch Metadata from API
@@ -640,8 +663,7 @@ async function initReportForm(token, form) {
     if (catSelectDropdown) {
       let html = '<option value="">-- Click to choose an issue category --</option>';
       cachedMetadata.categories.forEach(cat => {
-        const icon = getCategoryIcon(cat.Name);
-        html += `<option value="${cat.CategoryID}">${icon} ${cat.Name}</option>`;
+        html += `<option value="${cat.CategoryID}">${cat.Name}</option>`;
       });
       catSelectDropdown.innerHTML = html;
     }
@@ -692,9 +714,9 @@ async function initReportForm(token, form) {
   function renderBuildingFilters() {
     if (!roomFilterPills) return;
     const buildings = Array.from(new Set(cachedMetadata.rooms.map(r => r.buildingName || 'Main Campus')));
-    let html = `<button type="button" class="building-pill ${activeBuildingFilter === 'ALL' ? 'active' : ''}" data-bldg="ALL">🏢 All Buildings</button>`;
+    let html = `<button type="button" class="building-pill ${activeBuildingFilter === 'ALL' ? 'active' : ''}" data-bldg="ALL">${iconSvg('building', 14)} All Buildings</button>`;
     buildings.forEach(b => {
-      html += `<button type="button" class="building-pill ${activeBuildingFilter === b ? 'active' : ''}" data-bldg="${b}">🏛️ ${b}</button>`;
+      html += `<button type="button" class="building-pill ${activeBuildingFilter === b ? 'active' : ''}" data-bldg="${b}">${iconSvg('building', 14)} ${b}</button>`;
     });
     roomFilterPills.innerHTML = html;
 
@@ -768,7 +790,7 @@ async function initReportForm(token, form) {
             <span class="room-card-num">${room.RoomNumber}</span>
             <span class="room-card-bldg">${room.buildingName || 'Main Campus'} &bull; ${floorTag}</span>
           </div>
-          <div class="room-check-badge">${isSelected ? '✓' : ''}</div>
+          <div class="room-check-badge">${isSelected ? iconSvg('check', 13) : ''}</div>
         </div>
       `;
     }).join('');
@@ -822,7 +844,7 @@ async function initReportForm(token, form) {
       const label = room ? `${room.RoomNumber}` : `Room #${id}`;
       return `
         <span class="selected-tag-chip" data-id="${id}">
-          📍 ${label}
+          ${iconSvg('mapPin', 13)} ${label}
           <span class="selected-tag-remove" data-id="${id}">&times;</span>
         </span>
       `;
@@ -865,12 +887,12 @@ async function initReportForm(token, form) {
 
     catGrid.innerHTML = cachedMetadata.categories.map(cat => {
       const isSelected = selectedCategoryIds.includes(cat.CategoryID);
-      const icon = getCategoryIcon(cat.Name);
+      const iconName = getCategoryIcon(cat.Name);
       return `
         <div class="category-card-select ${isSelected ? 'selected' : ''}" data-id="${cat.CategoryID}">
-          <div class="category-icon-box">${icon}</div>
+          <div class="category-icon-box">${iconSvg(iconName, 18)}</div>
           <div class="category-card-name">${cat.Name}</div>
-          <div class="room-check-badge">${isSelected ? '✓' : ''}</div>
+          <div class="room-check-badge">${isSelected ? iconSvg('check', 13) : ''}</div>
         </div>
       `;
     }).join('');
@@ -909,7 +931,7 @@ async function initReportForm(token, form) {
       const name = cat ? cat.Name : `Category #${id}`;
       return `
         <span class="selected-tag-chip cat" data-id="${id}">
-          🏷️ ${name}
+          ${iconSvg('tag', 13)} ${name}
           <span class="selected-tag-remove" data-id="${id}">&times;</span>
         </span>
       `;
@@ -978,31 +1000,20 @@ async function initReportForm(token, form) {
     });
   });
 
-  // 12. Photo Preview & Sample Photo
+  // 12. Evidence URL Preview (No external <img> elements)
   function handlePhotoPreview(url) {
-    if (!photoWrap || !photoThumb || !photoText) return;
+    if (!photoWrap || !photoText) return;
     if (url && (url.startsWith('http://') || url.startsWith('https://'))) {
-      photoThumb.src = url;
-      photoText.textContent = url.length > 45 ? url.substring(0, 42) + '...' : url;
+      photoText.textContent = url.length > 50 ? url.substring(0, 47) + '...' : url;
       photoWrap.classList.add('visible');
     } else {
       photoWrap.classList.remove('visible');
-      photoThumb.src = '';
       photoText.textContent = '';
     }
   }
 
   if (photoEl) {
     photoEl.addEventListener('input', () => handlePhotoPreview(photoEl.value.trim()));
-  }
-
-  if (btnSamplePhoto && photoEl) {
-    btnSamplePhoto.addEventListener('click', () => {
-      const sampleUrl = 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=600&q=80';
-      photoEl.value = sampleUrl;
-      handlePhotoPreview(sampleUrl);
-      showToast('Sample photo URL inserted.', 'info');
-    });
   }
 
   if (btnRemovePhoto && photoEl) {
@@ -1113,7 +1124,7 @@ async function initReportForm(token, form) {
     }));
 
     btnSubmit.disabled = true;
-    btnSubmit.innerHTML = '<span>⏳ Submitting Tickets...</span>';
+    btnSubmit.innerHTML = `${iconSvg('clock', 17)} <span>Submitting Tickets...</span>`;
 
     try {
       const res = await fetch(`${API_URL}/complaints`, {
@@ -1134,7 +1145,7 @@ async function initReportForm(token, form) {
 
       if (res.ok && result.status === 'success') {
         const total = selectedRoomIds.length * selectedCategoryIds.length;
-        showToast(`🎉 Successfully created ${total} maintenance ticket(s)!`, 'success');
+        showToast(`Successfully created ${total} maintenance ticket(s)!`, 'success');
         setTimeout(() => {
           window.location.href = 'dashboard.html';
         }, 1200);
@@ -1142,13 +1153,13 @@ async function initReportForm(token, form) {
         const errorMsg = result.message || 'Submission failed. Please check form data.';
         showToast(errorMsg, 'error');
         btnSubmit.disabled = false;
-        btnSubmit.innerHTML = '🚀 Submit Maintenance Report';
+        btnSubmit.innerHTML = `${iconSvg('send', 18)} <span>Submit Maintenance Report</span>`;
       }
     } catch (err) {
       console.error('Submission error:', err);
       showToast('Server connection failed. Is backend running?', 'error');
       btnSubmit.disabled = false;
-      btnSubmit.innerHTML = '🚀 Submit Maintenance Report';
+      btnSubmit.innerHTML = `${iconSvg('send', 18)} <span>Submit Maintenance Report</span>`;
     }
   });
 }
@@ -1180,10 +1191,10 @@ function updateDashboardRoleUI(currentUser) {
       roleEl.textContent = 'ADMIN';
       roleEl.className = 'badge-glass badge-rejected';
     }
-    if (portalBadge) portalBadge.textContent = '🛡️ CAMPUS OPERATIONS CONSOLE';
-    if (titleEl) titleEl.innerHTML = `Campus Maintenance <span style="background: var(--primary-gradient); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">Operations Center</span>`;
+    if (portalBadge) portalBadge.innerHTML = `${iconSvg('shieldCheck', 14)} CAMPUS OPERATIONS CONSOLE`;
+    if (titleEl) titleEl.innerHTML = `Campus Maintenance <span style="color: var(--primary-light);">Operations Center</span>`;
     if (subTitleEl) subTitleEl.textContent = 'Campus-wide facility oversight, technician dispatch, and status resolution.';
-    if (btnReport) btnReport.textContent = '+ Log Maintenance Report';
+    if (btnReport) btnReport.innerHTML = `${iconSvg('plusCircle', 17)} <span>Log Maintenance Report</span>`;
     if (btnExport) btnExport.style.display = 'inline-flex';
 
     if (titleTotal) titleTotal.textContent = 'Total Campus Reports';
@@ -1195,10 +1206,10 @@ function updateDashboardRoleUI(currentUser) {
       roleEl.textContent = 'STAFF';
       roleEl.className = 'badge-glass badge-in-progress';
     }
-    if (portalBadge) portalBadge.textContent = '🛠️ TECHNICIAN WORK ORDERS';
-    if (titleEl) titleEl.innerHTML = `Technician <span style="background: var(--primary-gradient); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">Work Orders</span>`;
+    if (portalBadge) portalBadge.innerHTML = `${iconSvg('wrench', 14)} TECHNICIAN WORK ORDERS`;
+    if (titleEl) titleEl.innerHTML = `Technician <span style="color: var(--primary-light);">Work Orders</span>`;
     if (subTitleEl) subTitleEl.textContent = 'Active maintenance jobs and inspection requests assigned to your department.';
-    if (btnReport) btnReport.textContent = '+ Report New Fault';
+    if (btnReport) btnReport.innerHTML = `${iconSvg('plusCircle', 17)} <span>Report New Fault</span>`;
     if (btnExport) btnExport.style.display = 'none';
 
     if (titleTotal) titleTotal.textContent = 'Assigned Jobs';
@@ -1211,10 +1222,10 @@ function updateDashboardRoleUI(currentUser) {
       roleEl.textContent = 'STUDENT';
       roleEl.className = 'badge-glass badge-assigned';
     }
-    if (portalBadge) portalBadge.textContent = '🎓 STUDENT SERVICE PORTAL';
-    if (titleEl) titleEl.innerHTML = `Welcome, <span style="background: var(--primary-gradient); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">${currentUser.name || 'Student'}</span>`;
+    if (portalBadge) portalBadge.innerHTML = `${iconSvg('graduation', 14)} STUDENT SERVICE PORTAL`;
+    if (titleEl) titleEl.innerHTML = `Welcome, <span style="color: var(--primary-light);">${currentUser.name || 'Student'}</span>`;
     if (subTitleEl) subTitleEl.textContent = 'Track your reported campus facility requests and repair progress.';
-    if (btnReport) btnReport.textContent = '+ Report Maintenance Issue';
+    if (btnReport) btnReport.innerHTML = `${iconSvg('plusCircle', 17)} <span>Report Maintenance Issue</span>`;
     if (btnExport) btnExport.style.display = 'none';
 
     if (titleTotal) titleTotal.textContent = 'My Total Reports';
@@ -1246,6 +1257,7 @@ async function fetchAndDisplayComplaints(token, currentUser) {
       updateDashboardStats(allComplaints);
       renderComplaintsTable(allComplaints, token, currentUser);
       initSearchAndFilter(allComplaints, token, currentUser);
+      loadStaffPerformanceSection(token, currentUser);
     } else {
       tbody.innerHTML = `<tr><td colspan="9" style="text-align: center; color: var(--danger); padding: 2rem;">${result.message || 'Error'}</td></tr>`;
     }
@@ -1281,17 +1293,162 @@ function updateDashboardStats(complaints) {
   if (cRes) cRes.textContent = resolved;
 }
 
+let currentFilteredComplaints = [];
+let currentDashboardPage = 1;
+const DASHBOARD_PAGE_SIZE = 4;
+
+function parseLocationParts(c) {
+  if (!c || !c.room) {
+    return { buildingName: 'Main Campus', roomLabel: `Room #${c ? c.RoomID : ''}` };
+  }
+  const buildingName = (c.room.building && c.room.building.Name)
+    ? c.room.building.Name.replace(/\s*\(7 Floors\)/i, '')
+    : 'Main Campus';
+  const rawRoom = (c.room.RoomNumber || '').replace(/\s*—\s*/g, ' · ');
+  return { buildingName, roomLabel: rawRoom };
+}
+
+function parseStaffParts(staff) {
+  if (!staff || !staff.Name) return null;
+  const fullName = String(staff.Name).trim();
+  const parenMatch = fullName.match(/^([^(]+)\(([^)]+)\)$/);
+  const shortName = parenMatch ? parenMatch[1].trim() : fullName;
+  const roleSubtitle = parenMatch ? parenMatch[2].trim() : '';
+  const initial = shortName.charAt(0).toUpperCase() || 'S';
+  return { initial, shortName, roleSubtitle };
+}
+
+function formatPriorityDisplay(priority) {
+  const p = (priority || 'MEDIUM').toUpperCase();
+  const map = {
+    URGENT: { cls: 'urgent', label: 'Urgent' },
+    HIGH: { cls: 'high', label: 'High' },
+    MEDIUM: { cls: 'medium', label: 'Medium' },
+    LOW: { cls: 'low', label: 'Low' }
+  };
+  return map[p] || map.MEDIUM;
+}
+
+function formatStatusLabel(status) {
+  const s = (status || 'PENDING').toUpperCase();
+  const labels = {
+    PENDING: 'Pending',
+    ASSIGNED: 'Assigned',
+    IN_PROGRESS: 'In progress',
+    RESOLVED: 'Resolved',
+    REJECTED: 'Rejected'
+  };
+  return labels[s] || s;
+}
+
+function formatSubmittedParts(createdAt) {
+  if (!createdAt) return { dateStr: 'N/A', timeStr: '', fullStr: 'N/A' };
+  const d = new Date(createdAt);
+  const dateStr = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  const timeStr = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+  return { dateStr, timeStr, fullStr: `${dateStr}, ${timeStr}` };
+}
+
+function buildComplaintActionButtons(c, role, isCard = false) {
+  const status = (c.Status || 'PENDING').toUpperCase();
+  const mainCls = isCard ? 'btn-table-action btn-card-main' : 'btn-table-action';
+
+  if (role === 'ADMIN') {
+    return `
+      <button type="button" class="${mainCls} primary btn-assign-ticket" data-id="${c.ComplaintID}" title="Manage Ticket &amp; Update Status">${iconSvg('zap', 14)} <span>Manage</span></button>
+      <button type="button" class="btn-icon-only btn-view-ticket" data-id="${c.ComplaintID}" title="View Details &amp; Audit Trail">${iconSvg('eye', 15)}</button>
+      <button type="button" class="btn-icon-only danger btn-delete-ticket" data-id="${c.ComplaintID}" title="Delete Ticket">${iconSvg('trash', 15)}</button>
+    `;
+  }
+
+  if (role === 'STAFF') {
+    return `
+      <button type="button" class="${mainCls} primary btn-status-ticket" data-id="${c.ComplaintID}" title="Update Work Order Status">${iconSvg('wrench', 14)} <span>Status</span></button>
+      <button type="button" class="${isCard ? 'btn-table-action' : 'btn-icon-only'} btn-view-ticket" data-id="${c.ComplaintID}" title="View Details &amp; Audit Trail">${iconSvg('eye', 15)}${isCard ? ' <span>View</span>' : ''}</button>
+    `;
+  }
+
+  // Student
+  if (status === 'PENDING') {
+    return `
+      <button type="button" class="${mainCls} btn-view-ticket" data-id="${c.ComplaintID}" title="View Progress">${iconSvg('eye', 15)} <span>View</span></button>
+      <button type="button" class="btn-icon-only btn-edit-ticket" data-id="${c.ComplaintID}" title="Edit Ticket Details">${iconSvg('pencil', 15)}</button>
+      <button type="button" class="btn-icon-only danger btn-delete-ticket" data-id="${c.ComplaintID}" title="Cancel Ticket">${iconSvg('trash', 15)}</button>
+    `;
+  }
+
+  return `
+    <button type="button" class="${mainCls} btn-view-ticket" data-id="${c.ComplaintID}" title="View Progress">${iconSvg('eye', 15)} <span>View</span></button>
+  `;
+}
+
+function bindComplaintActionListeners(container, token, currentUser) {
+  if (!container) return;
+
+  container.querySelectorAll('.ticket-link-id').forEach(link => {
+    link.addEventListener('click', () => {
+      const id = Number(link.getAttribute('data-id'));
+      const item = allComplaints.find(c => c.ComplaintID === id);
+      if (item) openDetailsModal(item, token);
+    });
+  });
+
+  container.querySelectorAll('.btn-view-ticket').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = Number(btn.getAttribute('data-id'));
+      const item = allComplaints.find(c => c.ComplaintID === id);
+      if (item) openDetailsModal(item, token);
+    });
+  });
+
+  container.querySelectorAll('.btn-assign-ticket').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = Number(btn.getAttribute('data-id'));
+      const item = allComplaints.find(c => c.ComplaintID === id);
+      if (item) openAssignModal(item, token);
+    });
+  });
+
+  container.querySelectorAll('.btn-status-ticket').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = Number(btn.getAttribute('data-id'));
+      const item = allComplaints.find(c => c.ComplaintID === id);
+      if (item) openStatusModal(item, token);
+    });
+  });
+
+  container.querySelectorAll('.btn-edit-ticket').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = Number(btn.getAttribute('data-id'));
+      const item = allComplaints.find(c => c.ComplaintID === id);
+      if (item) openEditModal(item);
+    });
+  });
+
+  container.querySelectorAll('.btn-delete-ticket').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const id = Number(btn.getAttribute('data-id'));
+      if (confirm(`Delete Ticket #${id}? This operation cannot be undone.`)) {
+        await executeDeleteComplaint(id, token, currentUser);
+      }
+    });
+  });
+}
+
 function initSearchAndFilter(complaints, token, currentUser) {
   const searchInput = document.getElementById('complaintSearchInput');
   const pills = document.querySelectorAll('.filter-pill');
+  const btnPrev = document.getElementById('btnPrevPage');
+  const btnNext = document.getElementById('btnNextPage');
   let currentFilter = 'ALL';
 
-  function applyFilter() {
+  function applyFilter(resetPage = true) {
+    if (resetPage) currentDashboardPage = 1;
     const q = (searchInput ? searchInput.value : '').toLowerCase().trim();
-    
+
     const filtered = complaints.filter(c => {
       const status = (c.Status || '').toUpperCase();
-      const matchesFilter = (currentFilter === 'ALL') || 
+      const matchesFilter = (currentFilter === 'ALL') ||
         (currentFilter === 'PENDING' && status === 'PENDING') ||
         (currentFilter === 'IN_PROGRESS' && (status === 'IN_PROGRESS' || status === 'ASSIGNED')) ||
         (currentFilter === 'RESOLVED' && status === 'RESOLVED');
@@ -1310,40 +1467,82 @@ function initSearchAndFilter(complaints, token, currentUser) {
     renderComplaintsTable(filtered, token, currentUser);
   }
 
-  if (searchInput) {
-    searchInput.addEventListener('input', applyFilter);
+  if (searchInput && !searchInput.dataset.bound) {
+    searchInput.dataset.bound = '1';
+    searchInput.addEventListener('input', () => applyFilter(true));
   }
 
   pills.forEach(pill => {
-    pill.addEventListener('click', () => {
-      pills.forEach(p => p.classList.remove('active'));
-      pill.classList.add('active');
-      currentFilter = pill.getAttribute('data-filter');
-      applyFilter();
-    });
+    if (!pill.dataset.bound) {
+      pill.dataset.bound = '1';
+      pill.addEventListener('click', () => {
+        pills.forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+        currentFilter = pill.getAttribute('data-filter');
+        applyFilter(true);
+      });
+    }
   });
+
+  if (btnPrev && !btnPrev.dataset.bound) {
+    btnPrev.dataset.bound = '1';
+    btnPrev.addEventListener('click', () => {
+      if (currentDashboardPage > 1) {
+        currentDashboardPage -= 1;
+        renderComplaintsTable(currentFilteredComplaints, token, currentUser);
+      }
+    });
+  }
+
+  if (btnNext && !btnNext.dataset.bound) {
+    btnNext.dataset.bound = '1';
+    btnNext.addEventListener('click', () => {
+      const totalPages = Math.max(1, Math.ceil(currentFilteredComplaints.length / DASHBOARD_PAGE_SIZE));
+      if (currentDashboardPage < totalPages) {
+        currentDashboardPage += 1;
+        renderComplaintsTable(currentFilteredComplaints, token, currentUser);
+      }
+    });
+  }
 }
 
 function renderComplaintsTable(complaints, token, currentUser) {
   const tbody = document.getElementById('complaintsTableBody');
+  const cardsGrid = document.getElementById('complaintsCardsGrid');
+  const paginationBar = document.getElementById('complaintsPaginationBar');
+  const showingEl = document.getElementById('paginationShowingText');
+  const pageLabelEl = document.getElementById('paginationPageLabel');
+  const btnPrev = document.getElementById('btnPrevPage');
+  const btnNext = document.getElementById('btnNextPage');
+
   if (!tbody) return;
 
+  currentFilteredComplaints = complaints || [];
   const role = (currentUser && currentUser.role ? currentUser.role : 'STUDENT').toUpperCase();
 
-  if (complaints.length === 0) {
-    tbody.innerHTML = `
-      <tr>
-        <td colspan="9" style="text-align: center; color: var(--text-muted); padding: 3rem;">
-          <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">📭</div>
-          <p>No maintenance reports found.</p>
-          <a href="new-complaint.html" class="btn btn-outline btn-sm" style="margin-top: 10px;">+ Create Report</a>
-        </td>
-      </tr>
+  if (currentFilteredComplaints.length === 0) {
+    const emptyHtml = `
+      <div style="text-align: center; color: var(--text-muted); padding: 3rem;">
+        <div style="margin-bottom: 0.75rem; color: var(--text-dim);">${iconSvg('inbox', 36)}</div>
+        <p>No maintenance reports found.</p>
+        <a href="new-complaint.html" class="btn btn-outline btn-sm" style="margin-top: 10px;">${iconSvg('plusCircle', 15)} Create Report</a>
+      </div>
     `;
+    tbody.innerHTML = `<tr><td colspan="8">${emptyHtml}</td></tr>`;
+    if (cardsGrid) cardsGrid.innerHTML = `<div class="complaint-card" style="grid-column: 1 / -1;">${emptyHtml}</div>`;
+    if (paginationBar) paginationBar.style.display = 'none';
     return;
   }
 
-  tbody.innerHTML = complaints.map(c => {
+  const totalCount = currentFilteredComplaints.length;
+  const totalPages = Math.max(1, Math.ceil(totalCount / DASHBOARD_PAGE_SIZE));
+  if (currentDashboardPage > totalPages) currentDashboardPage = totalPages;
+
+  const startIdx = (currentDashboardPage - 1) * DASHBOARD_PAGE_SIZE;
+  const pagedItems = currentFilteredComplaints.slice(startIdx, startIdx + DASHBOARD_PAGE_SIZE);
+
+  // 1. Desktop Table Rows (PDF Page 1)
+  tbody.innerHTML = pagedItems.map(c => {
     const status = (c.Status || 'PENDING').toUpperCase();
     let badgeClass = 'badge-pending';
     if (status === 'ASSIGNED') badgeClass = 'badge-assigned';
@@ -1351,114 +1550,133 @@ function renderComplaintsTable(complaints, token, currentUser) {
     if (status === 'RESOLVED') badgeClass = 'badge-resolved';
     if (status === 'REJECTED') badgeClass = 'badge-rejected';
 
-    const location = c.room ? `${c.room.building ? c.room.building.Name + ' — ' : ''}Room ${c.room.RoomNumber}` : `Room #${c.RoomID}`;
+    const { buildingName, roomLabel } = parseLocationParts(c);
     const category = c.category ? c.category.Name : 'General';
-    const date = c.CreatedAt ? new Date(c.CreatedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'N/A';
-    const assignedStaffName = c.assignedStaff ? c.assignedStaff.Name : '<span style="color: var(--text-muted); font-size: 0.8rem;">Unassigned</span>';
+    const prio = formatPriorityDisplay(c.Priority);
+    const dt = formatSubmittedParts(c.CreatedAt);
+    const staffInfo = parseStaffParts(c.assignedStaff);
+    const descText = c.Description || 'No description provided';
 
-    // Role-tailored action buttons
-    let actionBtns = '';
-
-    if (role === 'ADMIN') {
-      actionBtns = `
-        <button class="btn btn-primary btn-sm btn-assign-ticket" data-id="${c.ComplaintID}" title="Manage Ticket & Update Status">⚡ Manage Status</button>
-        <button class="btn btn-outline btn-sm btn-view-ticket" data-id="${c.ComplaintID}" title="View Details & Audit Trail">👁️ View</button>
-        <button class="btn btn-danger btn-sm btn-delete-ticket" data-id="${c.ComplaintID}" title="Delete Ticket">🗑️</button>
-      `;
-    } else if (role === 'STAFF') {
-      actionBtns = `
-        <button class="btn btn-primary btn-sm btn-status-ticket" data-id="${c.ComplaintID}" title="Update Work Order Status">🛠️ Status</button>
-        <button class="btn btn-outline btn-sm btn-view-ticket" data-id="${c.ComplaintID}" title="View Details & Audit Trail">👁️ View</button>
-      `;
-    } else {
-      // Student
-      if (status === 'PENDING') {
-        actionBtns = `
-          <button class="btn btn-outline btn-sm btn-view-ticket" data-id="${c.ComplaintID}" title="View Progress">👁️ View</button>
-          <button class="btn btn-outline btn-sm btn-edit-ticket" data-id="${c.ComplaintID}" title="Edit Ticket Details">✏️ Edit</button>
-          <button class="btn btn-danger btn-sm btn-delete-ticket" data-id="${c.ComplaintID}" title="Cancel Ticket">🗑️ Cancel</button>
-        `;
-      } else {
-        actionBtns = `
-          <button class="btn btn-outline btn-sm btn-view-ticket" data-id="${c.ComplaintID}" title="View Progress">👁️ View</button>
-          <span style="color: var(--text-dim); font-size: 0.8rem; font-weight: 600; padding: 4px 6px;">🔒 In Review</span>
-        `;
-      }
-    }
+    const assignedHtml = staffInfo
+      ? `
+        <div class="staff-assignee-cell">
+          <div class="staff-avatar-circle">${escapeSafeHtml(staffInfo.initial)}</div>
+          <div class="cell-stack">
+            <span class="cell-primary" style="font-size: 0.85rem;">${escapeSafeHtml(staffInfo.shortName)}</span>
+            ${staffInfo.roleSubtitle ? `<span class="cell-secondary">${escapeSafeHtml(staffInfo.roleSubtitle)}</span>` : ''}
+          </div>
+        </div>
+      `
+      : `<span style="color: var(--text-dim); font-size: 0.82rem;">Unassigned</span>`;
 
     return `
       <tr>
         <td>
-          <a href="javascript:void(0)" class="ticket-link-id" data-id="${c.ComplaintID}" style="font-weight: 700; color: var(--primary-light); text-decoration: none;">
+          <a href="javascript:void(0)" class="ticket-link-id mono" data-id="${c.ComplaintID}" style="font-weight: 700; color: var(--text-muted); text-decoration: none;">
             #${c.ComplaintID}
           </a>
         </td>
-        <td><span style="color: var(--text-main); font-weight: 500;">${category}</span></td>
-        <td><span style="color: var(--text-main); font-weight: 600;">${location}</span></td>
-        <td style="max-width: 250px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-secondary);" title="${c.Description || ''}">${c.Description || ''}</td>
-        <td><strong style="color: ${c.Priority === 'URGENT' || c.Priority === 'HIGH' ? 'var(--danger)' : 'var(--text-secondary)'}; font-size: 0.85rem;">${c.Priority || 'MEDIUM'}</strong></td>
-        <td><span class="badge-glass ${badgeClass}">${status}</span></td>
-        <td>${assignedStaffName}</td>
-        <td style="color: var(--text-muted); font-size: 0.85rem;">${date}</td>
-        <td><div style="display: flex; gap: 5px; justify-content: center; align-items: center; flex-wrap: wrap;">${actionBtns}</div></td>
+        <td>
+          <div class="cell-stack">
+            <span class="cell-primary cell-issue-title" title="${escapeSafeHtml(descText)}">${escapeSafeHtml(descText)}</span>
+            <span class="cell-secondary">${escapeSafeHtml(category)}</span>
+          </div>
+        </td>
+        <td>
+          <div class="cell-stack">
+            <span class="cell-primary">${escapeSafeHtml(buildingName)}</span>
+            <span class="cell-secondary">${escapeSafeHtml(roomLabel)}</span>
+          </div>
+        </td>
+        <td>
+          <span class="priority-dot-wrap priority-text-${prio.cls}">
+            <span class="priority-dot ${prio.cls}"></span>
+            <span>${prio.label}</span>
+          </span>
+        </td>
+        <td><span class="badge-glass ${badgeClass}">${formatStatusLabel(status)}</span></td>
+        <td>${assignedHtml}</td>
+        <td>
+          <div class="cell-stack">
+            <span style="color: var(--text-secondary); font-size: 0.84rem; font-weight: 500;">${dt.dateStr}</span>
+            <span class="cell-secondary mono">${dt.timeStr}</span>
+          </div>
+        </td>
+        <td>
+          <div class="table-actions-row">
+            ${buildComplaintActionButtons(c, role, false)}
+          </div>
+        </td>
       </tr>
     `;
   }).join('');
 
-  // Ticket ID click -> Open Details
-  tbody.querySelectorAll('.ticket-link-id').forEach(link => {
-    link.addEventListener('click', () => {
-      const id = Number(link.getAttribute('data-id'));
-      const item = allComplaints.find(c => c.ComplaintID === id);
-      if (item) openDetailsModal(item, token);
-    });
-  });
+  // 2. Tablet & Mobile Cards Grid (PDF Pages 2 & 3)
+  if (cardsGrid) {
+    cardsGrid.innerHTML = pagedItems.map(c => {
+      const status = (c.Status || 'PENDING').toUpperCase();
+      let badgeClass = 'badge-pending';
+      if (status === 'ASSIGNED') badgeClass = 'badge-assigned';
+      if (status === 'IN_PROGRESS') badgeClass = 'badge-in-progress';
+      if (status === 'RESOLVED') badgeClass = 'badge-resolved';
+      if (status === 'REJECTED') badgeClass = 'badge-rejected';
 
-  // View Details Listeners
-  tbody.querySelectorAll('.btn-view-ticket').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const id = Number(btn.getAttribute('data-id'));
-      const item = allComplaints.find(c => c.ComplaintID === id);
-      if (item) openDetailsModal(item, token);
-    });
-  });
+      const { buildingName, roomLabel } = parseLocationParts(c);
+      const category = c.category ? c.category.Name : 'General';
+      const prio = formatPriorityDisplay(c.Priority);
+      const dt = formatSubmittedParts(c.CreatedAt);
+      const staffInfo = parseStaffParts(c.assignedStaff);
+      const assigneeShort = staffInfo ? staffInfo.shortName : 'Unassigned';
+      const descText = c.Description || 'No description provided';
 
-  // Admin Assign Listeners
-  tbody.querySelectorAll('.btn-assign-ticket').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const id = Number(btn.getAttribute('data-id'));
-      const item = allComplaints.find(c => c.ComplaintID === id);
-      if (item) openAssignModal(item, token);
-    });
-  });
+      return `
+        <article class="complaint-card">
+          <div class="complaint-card-top">
+            <a href="javascript:void(0)" class="ticket-link-id complaint-card-id-cat mono" data-id="${c.ComplaintID}" style="text-decoration: none;">
+              #${c.ComplaintID} &middot; ${escapeSafeHtml(category)}
+            </a>
+            <span class="badge-glass ${badgeClass}">${formatStatusLabel(status)}</span>
+          </div>
 
-  // Staff Status Listeners
-  tbody.querySelectorAll('.btn-status-ticket').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const id = Number(btn.getAttribute('data-id'));
-      const item = allComplaints.find(c => c.ComplaintID === id);
-      if (item) openStatusModal(item, token);
-    });
-  });
+          <div class="complaint-card-title">${escapeSafeHtml(descText)}</div>
 
-  // Edit Listeners
-  tbody.querySelectorAll('.btn-edit-ticket').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const id = Number(btn.getAttribute('data-id'));
-      const item = allComplaints.find(c => c.ComplaintID === id);
-      if (item) openEditModal(item);
-    });
-  });
+          <div class="complaint-card-loc">
+            <div>${escapeSafeHtml(buildingName)}</div>
+            <div>${escapeSafeHtml(roomLabel)}</div>
+          </div>
 
-  // Delete Listeners
-  tbody.querySelectorAll('.btn-delete-ticket').forEach(btn => {
-    btn.addEventListener('click', async () => {
-      const id = Number(btn.getAttribute('data-id'));
-      if (confirm(`Delete Ticket #${id}? This operation cannot be undone.`)) {
-        await executeDeleteComplaint(id, token, currentUser);
-      }
-    });
-  });
+          <div class="complaint-card-meta">
+            <span class="priority-dot-wrap priority-text-${prio.cls}">
+              <span class="priority-dot ${prio.cls}"></span>
+              <span>${prio.label}</span>
+            </span>
+            <span>${escapeSafeHtml(assigneeShort)}</span>
+            <span class="mono">${dt.fullStr}</span>
+          </div>
+
+          <div class="complaint-card-actions">
+            ${buildComplaintActionButtons(c, role, true)}
+          </div>
+        </article>
+      `;
+    }).join('');
+  }
+
+  // 3. Pagination Footer
+  if (paginationBar) {
+    paginationBar.style.display = 'flex';
+    if (showingEl) {
+      showingEl.textContent = `Showing ${pagedItems.length} of ${totalCount} report${totalCount === 1 ? '' : 's'}`;
+    }
+    if (pageLabelEl) {
+      pageLabelEl.textContent = `Page ${currentDashboardPage} of ${totalPages}`;
+    }
+    if (btnPrev) btnPrev.disabled = currentDashboardPage <= 1;
+    if (btnNext) btnNext.disabled = currentDashboardPage >= totalPages;
+  }
+
+  bindComplaintActionListeners(tbody, token, currentUser);
+  bindComplaintActionListeners(cardsGrid, token, currentUser);
 }
 
 function initEditModal(token, currentUser) {
@@ -1608,14 +1826,12 @@ function openDetailsModal(c, token) {
   if (staffEl) staffEl.textContent = assigned;
   if (descEl) descEl.textContent = c.Description || 'No description provided.';
 
-  // Photo / Evidence
+  // Evidence URL link (No <img> tag)
   const photoWrap = document.getElementById('detailsPhotoWrap');
-  const photoImg = document.getElementById('detailsPhotoImg');
   const photoLink = document.getElementById('detailsPhotoLink');
 
-  if (photoWrap && photoImg && photoLink) {
+  if (photoWrap && photoLink) {
     if (c.PhotoURL) {
-      photoImg.src = c.PhotoURL;
       photoLink.href = c.PhotoURL;
       photoWrap.style.display = 'block';
     } else {
@@ -1669,7 +1885,7 @@ function openDetailsModal(c, token) {
               <span class="badge-glass ${logBadge}">${logStatus}</span>
               <span class="timeline-time">${timeStr}</span>
             </div>
-            <div class="timeline-actor">👤 ${actorName} <span style="opacity: 0.8; font-weight: 500;">${actorRole}</span></div>
+            <div class="timeline-actor">${iconSvg('user', 13)} ${actorName} <span style="opacity: 0.8; font-weight: 500;">${actorRole}</span></div>
             ${log.Note ? `<div class="timeline-note">"${log.Note}"</div>` : ''}
           </div>
         </div>
@@ -1761,7 +1977,7 @@ function initAssignModal(token, currentUser) {
       } finally {
         if (saveBtn) {
           saveBtn.disabled = false;
-          saveBtn.textContent = '💾 Save & Apply Updates';
+          saveBtn.innerHTML = `${iconSvg('save', 16)} <span>Save &amp; Apply Updates</span>`;
         }
       }
     });
@@ -1889,7 +2105,7 @@ function initStatusModal(token, currentUser) {
       } finally {
         if (saveBtn) {
           saveBtn.disabled = false;
-          saveBtn.textContent = '💾 Save Update & Log Activity';
+          saveBtn.innerHTML = `${iconSvg('save', 16)} <span>Save Update &amp; Log Activity</span>`;
         }
       }
     });
@@ -1980,4 +2196,194 @@ function initExportCSV() {
       showToast('Failed to export CSV.', 'error');
     }
   });
+}
+
+// ==========================================
+// STAFF TIER LIST (ADMIN) & PERSONAL LEVEL PROFILE (STAFF)
+// Strictly blocked from Student UI
+// ==========================================
+function escapeSafeHtml(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+async function loadStaffPerformanceSection(token, currentUser) {
+  const section = document.getElementById('staffPerformanceSection');
+  if (!section) return;
+
+  const role = (currentUser && currentUser.role ? currentUser.role : 'STUDENT').toUpperCase();
+
+  // Strictly hide and do NOT fetch for Students
+  if (role !== 'ADMIN' && role !== 'STAFF') {
+    section.style.display = 'none';
+    section.innerHTML = '';
+    return;
+  }
+
+  section.style.display = 'block';
+
+  if (role === 'ADMIN') {
+    try {
+      const res = await fetch(`${API_URL}/complaints/admin/staff-tiers`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (checkUnauthorized(res)) return;
+      const result = await res.json();
+      if (res.ok && result.status === 'success' && result.data) {
+        renderAdminStaffTierList(section, result.data);
+      }
+    } catch (err) {
+      console.error('Failed to load staff tier list:', err);
+    }
+  } else if (role === 'STAFF') {
+    try {
+      const res = await fetch(`${API_URL}/complaints/staff/my-performance`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (checkUnauthorized(res)) return;
+      const result = await res.json();
+      if (res.ok && result.status === 'success' && result.data) {
+        renderStaffPersonalPerformance(section, result.data);
+      }
+    } catch (err) {
+      console.error('Failed to load staff performance profile:', err);
+    }
+  }
+}
+
+function renderAdminStaffTierList(section, data) {
+  const staffTiers = data.staffTiers || [];
+  const tierDefs = data.tierDefinitions || [];
+
+  const legendHtml = tierDefs.map(def => {
+    const label = def.nextTierAt === null ? `${def.minResolved}+` : `${def.minResolved}-${def.nextTierAt - 1}`;
+    const iconName = getTierIconName(def.tier);
+    return `<span class="tier-legend-chip">${iconSvg(iconName, 13)} Tier ${escapeSafeHtml(def.tier)} (Lv.${def.level}): ${label} solved</span>`;
+  }).join('');
+
+  const cardsHtml = staffTiers.length === 0
+    ? '<p style="color: var(--text-muted); font-size: 0.9rem;">No maintenance staff accounts found.</p>'
+    : staffTiers.map(s => {
+        const tier = s.tierInfo || {};
+        const tierIconName = getTierIconName(tier.tier);
+        const nextHint = tier.nextTierAt !== null
+          ? `${tier.remainingToNext} more to Tier ${tier.level === 1 ? 'C' : tier.level === 2 ? 'B' : tier.level === 3 ? 'A' : 'S'} (Lv.${tier.level + 1})`
+          : 'Max Performance Tier Reached';
+
+        return `
+          <div class="tier-row-card">
+            <div class="tier-card-top">
+              <div class="tier-staff-identity">
+                <div class="tier-rank-circle">#${s.rank}</div>
+                <div style="min-width: 0;">
+                  <div class="tier-staff-name" title="${escapeSafeHtml(s.name)}">${escapeSafeHtml(s.name)}</div>
+                  <div class="tier-staff-meta">${escapeSafeHtml(s.email)} &bull; ${escapeSafeHtml(s.phone)}</div>
+                </div>
+              </div>
+              <span class="tier-badge ${escapeSafeHtml(tier.badgeClass || 'tier-d')}">
+                ${iconSvg(tierIconName, 13)} Tier ${escapeSafeHtml(tier.tier || 'D')} &bull; Lv.${tier.level || 1}
+              </span>
+            </div>
+
+            <div style="font-size: 0.8rem; font-weight: 600; color: var(--text-secondary);">
+              ${escapeSafeHtml(tier.title || 'Technician')}
+            </div>
+
+            <div class="tier-progress-wrap">
+              <div class="tier-progress-label">
+                <span>Level Progress</span>
+                <span>${escapeSafeHtml(nextHint)}</span>
+              </div>
+              <div class="tier-progress-track">
+                <div class="tier-progress-fill" style="width: ${Number(tier.progressPercent) || 0}%;"></div>
+              </div>
+            </div>
+
+            <div class="tier-metrics-row">
+              <span class="tier-solved-highlight">${iconSvg('checkCircle', 14)} ${s.resolvedCount} Solved</span>
+              <span style="color: var(--text-muted); display: inline-flex; align-items: center; gap: 4px;">${iconSvg('wrench', 13)} ${s.activeCount} Active</span>
+              <span style="color: var(--text-secondary); font-weight: 600;">${s.completionRate}% Rate</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+  section.innerHTML = `
+    <div class="tier-panel">
+      <div class="tier-panel-header">
+        <div>
+          <div class="tier-panel-title">${iconSvg('trophy', 20)} <span>Staff Performance &amp; Tier List</span></div>
+          <div class="tier-panel-subtitle">Technician ranking and capability levels calculated from resolved campus work orders (Admin Only).</div>
+        </div>
+        <div class="tier-legend-bar">${legendHtml}</div>
+      </div>
+      <div class="tier-list-grid">
+        ${cardsHtml}
+      </div>
+    </div>
+  `;
+}
+
+function renderStaffPersonalPerformance(section, data) {
+  const p = data.profile;
+  if (!p) return;
+  const tier = p.tierInfo || {};
+  const tierIconName = getTierIconName(tier.tier);
+
+  const nextHint = tier.nextTierAt !== null
+    ? `${tier.remainingToNext} more resolved issue${tier.remainingToNext === 1 ? '' : 's'} to reach Level ${tier.level + 1} (${tier.level === 1 ? 'Tier C' : tier.level === 2 ? 'Tier B' : tier.level === 3 ? 'Tier A' : 'Tier S'})`
+    : 'Maximum Tier S Master Level Achieved';
+
+  section.innerHTML = `
+    <div class="staff-profile-tier-card">
+      <div class="staff-profile-left">
+        <div class="staff-level-emblem">${iconSvg(tierIconName, 26)}</div>
+        <div style="min-width: 0; flex: 1;">
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px;">
+            <span class="tier-badge ${escapeSafeHtml(tier.badgeClass || 'tier-d')}">
+              Tier ${escapeSafeHtml(tier.tier || 'D')} &bull; Level ${tier.level || 1} — ${escapeSafeHtml(tier.title || 'Technician')}
+            </span>
+            <span class="mono" style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600;">
+              Team Rank #${p.rank} of ${p.totalStaffCount}
+            </span>
+          </div>
+          <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--text-main); margin-bottom: 2px;">
+            ${escapeSafeHtml(p.name)}
+          </h3>
+          <div class="mono" style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 10px;">
+            ${escapeSafeHtml(p.email)} &bull; ${escapeSafeHtml(p.phone)}
+          </div>
+          <div class="tier-progress-wrap">
+            <div class="tier-progress-label">
+              <span>Next Tier Progress</span>
+              <span>${escapeSafeHtml(nextHint)}</span>
+            </div>
+            <div class="tier-progress-track">
+              <div class="tier-progress-fill" style="width: ${Number(tier.progressPercent) || 0}%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="staff-profile-stats">
+        <div class="staff-mini-stat">
+          <div class="staff-mini-stat-val" style="color: var(--success);">${p.resolvedCount}</div>
+          <div class="staff-mini-stat-lbl">Problems Solved</div>
+        </div>
+        <div class="staff-mini-stat">
+          <div class="staff-mini-stat-val" style="color: var(--primary-light);">Lv.${tier.level || 1}</div>
+          <div class="staff-mini-stat-lbl">Current Level</div>
+        </div>
+        <div class="staff-mini-stat">
+          <div class="staff-mini-stat-val">${p.completionRate}%</div>
+          <div class="staff-mini-stat-lbl">Completion Rate</div>
+        </div>
+      </div>
+    </div>
+  `;
 }

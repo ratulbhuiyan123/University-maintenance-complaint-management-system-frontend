@@ -5,6 +5,7 @@
     (function() {
       var theme = localStorage.getItem('campuscare-theme') || 'dark';
       document.documentElement.setAttribute('data-theme', theme);
+      if (theme === 'dark') document.documentElement.classList.add('dark');
 
       var t = localStorage.getItem('token');
       if (!t || t === 'null' || t === 'undefined' || t.split('.').length !== 3) {
@@ -17,61 +18,59 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Dashboard — CampusCare</title>
   <link rel="stylesheet" href="css/style.css">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏛️</text></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C8E0F4' stroke-width='2'><rect width='7' height='9' x='3' y='3' rx='1'/><rect width='7' height='5' x='14' y='3' rx='1'/><rect width='7' height='9' x='14' y='12' rx='1'/><rect width='7' height='5' x='3' y='16' rx='1'/></svg>">
 </head>
 <body>
 
-  <!-- Top Glass Navigation Bar -->
   <nav class="navbar">
-    <a href="index.html" class="nav-brand">
-      <div class="nav-brand-icon">🏛️</div>
-      <div class="nav-brand-title">
-        <h2>CampusCare</h2>
-        <span>University Facility Portal</span>
-      </div>
-    </a>
+    <div class="navbar-inner">
+      <a href="index.html" class="nav-brand">
+        <div class="nav-brand-icon" data-icon="building" data-icon-size="20"></div>
+        <div class="nav-brand-title">
+          <h2>CampusCare</h2>
+          <span>University Facility Portal</span>
+        </div>
+      </a>
 
-    <!-- Mobile Header Actions (Theme + Hamburger) -->
-    <div class="nav-mobile-actions">
-      <button type="button" class="theme-toggle-btn" id="themeToggleBtnMobile" title="Switch Theme" aria-label="Toggle theme">
-        <span class="theme-icon">🌙</span>
-      </button>
-      <button type="button" class="nav-hamburger-btn" id="navHamburgerBtn" title="Toggle navigation menu" aria-label="Toggle navigation menu" aria-expanded="false">
-        <span class="hamburger-bar"></span>
-        <span class="hamburger-bar"></span>
-        <span class="hamburger-bar"></span>
-      </button>
-    </div>
-
-    <!-- Navigation Links -->
-    <ul class="nav-links" id="navLinks">
-      <li><a href="index.html">Home</a></li>
-      <li><a href="dashboard.html" class="active">Dashboard</a></li>
-      <li><a href="new-complaint.html">+ New Report</a></li>
-      <li class="nav-theme-desktop">
-        <button type="button" class="theme-toggle-btn" id="themeToggleBtn" title="Switch Theme" aria-label="Toggle theme">
-          <span class="theme-icon">🌙</span>
-          <span class="theme-label">Dark</span>
+      <div class="nav-mobile-actions">
+        <button type="button" class="theme-toggle-btn" id="themeToggleBtnMobile" title="Switch Theme" aria-label="Toggle theme">
+          <span class="theme-icon" data-icon="moon" data-icon-size="16"></span>
         </button>
-      </li>
-      <li>
-        <span id="navUserBadge" style="display: none;"></span>
-      </li>
-      <li><a href="login.html" id="logoutBtn" class="btn-nav-action">Sign In</a></li>
-    </ul>
+        <button type="button" class="nav-hamburger-btn" id="navHamburgerBtn" title="Toggle navigation menu" aria-label="Toggle navigation menu" aria-expanded="false">
+          <span class="hamburger-bar"></span>
+          <span class="hamburger-bar"></span>
+          <span class="hamburger-bar"></span>
+        </button>
+      </div>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html"><span data-icon="home" data-icon-size="16"></span> Home</a></li>
+        <li><a href="dashboard.html" class="active"><span data-icon="dashboard" data-icon-size="16"></span> Dashboard</a></li>
+        <li><a href="new-complaint.html"><span data-icon="plusCircle" data-icon-size="16"></span> New Report</a></li>
+        <li class="nav-theme-desktop">
+          <button type="button" class="theme-toggle-btn" id="themeToggleBtn" title="Switch Theme" aria-label="Toggle theme">
+            <span class="theme-icon" data-icon="moon" data-icon-size="15"></span>
+            <span class="theme-label">Dark</span>
+          </button>
+        </li>
+        <li>
+          <span id="navUserBadge" style="display: none;"></span>
+        </li>
+        <li><a href="login.html" id="logoutBtn" class="btn-nav-action">Sign In</a></li>
+      </ul>
+    </div>
   </nav>
 
-  <!-- Main Container -->
   <main class="main-content">
-    
+
     <!-- Dynamic Role-Tailored Header -->
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.75rem; flex-wrap: wrap; gap: 1rem;">
       <div>
-        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
+        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px; flex-wrap: wrap;">
           <span id="userRoleDisplay" class="badge-glass badge-assigned">STUDENT</span>
-          <span id="portalTypeBadge" style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); letter-spacing: 0.5px;">CAMPUS SERVICE PORTAL</span>
+          <span id="portalTypeBadge" class="mono" style="font-size: 0.78rem; font-weight: 600; color: var(--text-muted); letter-spacing: 0.05em;">CAMPUS SERVICE PORTAL</span>
         </div>
-        <h1 id="dashboardMainTitle" style="font-family: var(--font-display); font-size: 1.85rem; font-weight: 800; color: var(--text-main); letter-spacing: -0.5px;">
+        <h1 id="dashboardMainTitle" style="font-size: 2rem; font-weight: 700; color: var(--text-main); letter-spacing: -0.02em;">
           Welcome, <span id="userNameDisplay">User</span>
         </h1>
         <p id="dashboardSubTitle" style="color: var(--text-secondary); font-size: 0.95rem; margin-top: 4px;">
@@ -80,20 +79,29 @@
       </div>
 
       <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
-        <button id="btnExportCSV" class="btn btn-outline btn-sm" title="Export reports to CSV file">📥 Export CSV</button>
-        <button id="btnRefresh" class="btn btn-outline btn-sm" title="Refresh live data">🔄 Refresh</button>
-        <a href="new-complaint.html" id="btnReportIssueHeader" class="btn btn-primary">+ Report Maintenance Issue</a>
+        <button id="btnExportCSV" class="btn btn-outline btn-sm" title="Export reports to CSV file">
+          <span data-icon="download" data-icon-size="15"></span>
+          <span>Export CSV</span>
+        </button>
+        <button id="btnRefresh" class="btn btn-outline btn-sm" title="Refresh live data">
+          <span data-icon="refresh" data-icon-size="15"></span>
+          <span>Refresh</span>
+        </button>
+        <a href="new-complaint.html" id="btnReportIssueHeader" class="btn btn-primary">
+          <span data-icon="plusCircle" data-icon-size="17"></span>
+          <span>Report Maintenance Issue</span>
+        </a>
       </div>
     </div>
 
-    <!-- Live Glass Metric Cards -->
+    <!-- Live Neumorphic Metric Cards -->
     <div class="stats-grid">
       <div class="stat-glass-card all">
         <div class="stat-info">
           <h4 id="titleStatTotal">Total Reports</h4>
           <div class="stat-number stat-val-total" id="statTotal">0</div>
         </div>
-        <div class="stat-icon" style="color: var(--primary);">📋</div>
+        <div class="stat-icon" style="color: var(--primary-light);" data-icon="clipboard" data-icon-size="22"></div>
       </div>
 
       <div class="stat-glass-card pending">
@@ -101,7 +109,7 @@
           <h4 id="titleStatPending">Pending Review</h4>
           <div class="stat-number stat-val-pending" id="statPending">0</div>
         </div>
-        <div class="stat-icon" style="color: var(--warning);">⏳</div>
+        <div class="stat-icon" style="color: var(--warning);" data-icon="clock" data-icon-size="22"></div>
       </div>
 
       <div class="stat-glass-card in-progress">
@@ -109,7 +117,7 @@
           <h4 id="titleStatProgress">In Progress</h4>
           <div class="stat-number stat-val-progress" id="statInProgress">0</div>
         </div>
-        <div class="stat-icon" style="color: var(--secondary);">🔧</div>
+        <div class="stat-icon" style="color: var(--primary-light);" data-icon="wrench" data-icon-size="22"></div>
       </div>
 
       <div class="stat-glass-card resolved">
@@ -117,71 +125,91 @@
           <h4 id="titleStatResolved">Resolved</h4>
           <div class="stat-number stat-val-resolved" id="statResolved">0</div>
         </div>
-        <div class="stat-icon" style="color: var(--success);">✅</div>
+        <div class="stat-icon" style="color: var(--success);" data-icon="checkCircle" data-icon-size="22"></div>
       </div>
     </div>
+
+    <!-- Staff Tier List (Admin) & Personal Level Profile (Staff) - Strictly hidden for Students -->
+    <section id="staffPerformanceSection" class="staff-performance-section" style="display: none;"></section>
 
     <!-- Controls Bar (Search + Filter Tabs) -->
     <div class="table-controls-bar">
       <div class="search-filter-box">
-        <input 
-          type="text" 
-          id="complaintSearchInput" 
-          class="glass-search-input" 
-          placeholder="Search by Room, Category, or Description..." 
+        <span class="search-input-icon" data-icon="search" data-icon-size="16"></span>
+        <input
+          type="text"
+          id="complaintSearchInput"
+          class="glass-search-input"
+          placeholder="Search by room, category or description"
         />
       </div>
 
       <div class="filter-pills">
-        <button class="filter-pill active" data-filter="ALL">All Reports (<span id="countAll">0</span>)</button>
-        <button class="filter-pill" data-filter="PENDING">Pending (<span id="countPending">0</span>)</button>
-        <button class="filter-pill" data-filter="IN_PROGRESS">In Progress (<span id="countInProgress">0</span>)</button>
-        <button class="filter-pill" data-filter="RESOLVED">Resolved (<span id="countResolved">0</span>)</button>
+        <button class="filter-pill active" data-filter="ALL">All <span id="countAll">0</span></button>
+        <button class="filter-pill" data-filter="PENDING">Pending <span id="countPending">0</span></button>
+        <button class="filter-pill" data-filter="IN_PROGRESS">In progress <span id="countInProgress">0</span></button>
+        <button class="filter-pill" data-filter="RESOLVED">Resolved <span id="countResolved">0</span></button>
       </div>
     </div>
 
-    <!-- Complaints Glass Table -->
-    <div class="table-glass-wrapper">
+    <!-- Desktop Complaints Table (Matches PDF Page 1 Layout) -->
+    <div class="table-glass-wrapper complaints-desktop-table">
       <table class="glass-table">
         <thead>
           <tr>
-            <th style="width: 75px;">ID</th>
-            <th>Category</th>
-            <th>Location</th>
-            <th>Issue Details</th>
-            <th>Priority</th>
-            <th>Status</th>
-            <th id="thAssigned">Assigned Staff</th>
-            <th>Submitted</th>
-            <th style="min-width: 130px; text-align: center;">Actions</th>
+            <th style="width: 68px;">ID</th>
+            <th>ISSUE</th>
+            <th>LOCATION</th>
+            <th>PRIORITY</th>
+            <th>STATUS</th>
+            <th id="thAssigned">ASSIGNED TO</th>
+            <th>SUBMITTED</th>
+            <th style="text-align: right;"></th>
           </tr>
         </thead>
         <tbody id="complaintsTableBody">
           <tr>
-            <td colspan="9" style="text-align: center; color: var(--text-muted); padding: 3rem;">
-              Connecting to Supabase PostgreSQL database...
+            <td colspan="8" style="padding: 2rem;">
+              <div class="skeleton-bar" style="width: 100%; margin-bottom: 10px;"></div>
+              <div class="skeleton-bar" style="width: 82%;"></div>
             </td>
           </tr>
         </tbody>
       </table>
     </div>
 
+    <!-- Tablet & Mobile Complaints Cards Grid (Matches PDF Pages 2 & 3) -->
+    <div class="complaints-cards-grid" id="complaintsCardsGrid"></div>
+
+    <!-- Pagination Footer Bar -->
+    <div class="complaints-pagination-bar" id="complaintsPaginationBar" style="display: none;">
+      <span id="paginationShowingText" class="mono" style="font-size: 0.8rem; color: var(--text-muted);">Showing 0 of 0 reports</span>
+      <div class="pagination-controls">
+        <button type="button" id="btnPrevPage" class="btn-page">Prev</button>
+        <span id="paginationPageLabel" class="mono" style="font-size: 0.8rem; color: var(--text-secondary);">Page 1 of 1</span>
+        <button type="button" id="btnNextPage" class="btn-page">Next</button>
+      </div>
+    </div>
+
   </main>
 
-  <!-- Edit Complaint Modal (CP-2 CRUD Integration) -->
+  <!-- Edit Complaint Modal -->
   <div class="modal-overlay" id="editModal">
     <div class="modal-box">
       <div class="modal-header">
-        <h3 style="font-family: var(--font-display); font-size: 1.3rem;">Edit Ticket Details</h3>
-        <button type="button" class="modal-close" id="btnModalClose">&times;</button>
+        <h3 style="font-size: 1.25rem; font-weight: 700; display: inline-flex; align-items: center; gap: 8px;">
+          <span data-icon="pencil" data-icon-size="18"></span>
+          <span>Edit Ticket Details</span>
+        </h3>
+        <button type="button" class="modal-close" id="btnModalClose" aria-label="Close">&times;</button>
       </div>
 
       <form id="editComplaintForm">
         <input type="hidden" id="editComplaintId" />
 
         <div class="form-group">
-          <label class="form-label">Location & Category</label>
-          <div id="editComplaintMeta" style="font-weight: 600; color: var(--primary-light); padding: 10px 14px; background: rgba(255, 255, 255, 0.05); border-radius: var(--radius-sm); border: 1px solid var(--glass-border);">
+          <label class="form-label">Location &amp; Category</label>
+          <div id="editComplaintMeta" class="details-desc-box" style="color: var(--primary-light); font-weight: 600;">
             ...
           </div>
         </div>
@@ -201,7 +229,7 @@
           <textarea id="editDescription" class="form-control-glass" rows="3" required></textarea>
         </div>
 
-        <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 1.75rem;">
+        <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 1.5rem;">
           <button type="button" class="btn btn-outline" id="btnModalCancel">Cancel</button>
           <button type="submit" class="btn btn-primary" id="btnSaveEdit">Save Changes</button>
         </div>
@@ -209,106 +237,109 @@
     </div>
   </div>
 
-  <!-- Ticket Details & Visual Audit Timeline Modal -->
+  <!-- Ticket Details & Audit Timeline Modal -->
   <div class="modal-overlay" id="detailsModal">
     <div class="modal-box modal-box-lg">
       <div class="modal-header">
         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-          <h3 style="font-family: var(--font-display); font-size: 1.35rem;" id="detailsModalTitle">Ticket Details</h3>
+          <h3 style="font-size: 1.25rem; font-weight: 700;" id="detailsModalTitle">Ticket Details</h3>
           <span id="detailsStatusBadge" class="badge-glass">PENDING</span>
           <span id="detailsPriorityBadge" class="badge-glass">MEDIUM</span>
         </div>
-        <button type="button" class="modal-close" id="btnDetailsModalClose">&times;</button>
+        <button type="button" class="modal-close" id="btnDetailsModalClose" aria-label="Close">&times;</button>
       </div>
 
       <div class="modal-scroll-body">
-        <!-- Ticket Overview Grid -->
         <div class="ticket-overview-grid">
           <div class="ticket-info-card">
-            <span class="ticket-info-label">📍 Location</span>
+            <span class="ticket-info-label"><span data-icon="mapPin" data-icon-size="13"></span> Location</span>
             <strong class="ticket-info-val" id="detailsLocation">-</strong>
           </div>
           <div class="ticket-info-card">
-            <span class="ticket-info-label">🏷️ Category</span>
+            <span class="ticket-info-label"><span data-icon="tag" data-icon-size="13"></span> Category</span>
             <strong class="ticket-info-val" id="detailsCategory">-</strong>
           </div>
           <div class="ticket-info-card">
-            <span class="ticket-info-label">👤 Requester (Student)</span>
+            <span class="ticket-info-label"><span data-icon="user" data-icon-size="13"></span> Requester (Student)</span>
             <strong class="ticket-info-val" id="detailsRequester">-</strong>
           </div>
           <div class="ticket-info-card">
-            <span class="ticket-info-label">🛠️ Assigned Technician</span>
+            <span class="ticket-info-label"><span data-icon="wrench" data-icon-size="13"></span> Assigned Technician</span>
             <strong class="ticket-info-val" id="detailsAssignedStaff">Unassigned</strong>
           </div>
         </div>
 
-        <!-- Description -->
         <div style="margin-bottom: 1.25rem;">
-          <label class="form-label" style="font-weight: 700;">Issue Description:</label>
-          <div id="detailsDescription" class="details-desc-box">
-            -
-          </div>
+          <label class="form-label" style="font-weight: 600;">Issue Description</label>
+          <div id="detailsDescription" class="details-desc-box">-</div>
         </div>
 
-        <!-- Attached Photo -->
+        <!-- Evidence URL Attachment Card (Zero <img> tags) -->
         <div id="detailsPhotoWrap" style="display: none; margin-bottom: 1.25rem;">
-          <label class="form-label" style="font-weight: 700;">Attached Photo / Evidence:</label>
+          <label class="form-label" style="font-weight: 600;">Attached Evidence Link</label>
           <div class="details-photo-container">
-            <img id="detailsPhotoImg" src="" alt="Evidence" class="details-photo-img" />
-            <a id="detailsPhotoLink" href="#" target="_blank" class="details-photo-link">🔍 View Full Size</a>
+            <span style="display: inline-flex; align-items: center; gap: 8px; font-size: 0.86rem; color: var(--text-secondary);">
+              <span data-icon="fileText" data-icon-size="16"></span>
+              <span>External Evidence Reference</span>
+            </span>
+            <a id="detailsPhotoLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">
+              <span data-icon="link" data-icon-size="14"></span>
+              <span>Open Attachment</span>
+            </a>
           </div>
         </div>
 
         <!-- Visual Audit Timeline -->
         <div>
-          <label class="form-label" style="font-weight: 700; display: flex; justify-content: space-between; align-items: center;">
-            <span>📜 Ticket Activity & Status Log (Audit Trail)</span>
-            <span style="font-size: 0.75rem; color: var(--text-dim);" id="detailsLogCount">0 updates</span>
+          <label class="form-label" style="font-weight: 600; display: flex; justify-content: space-between; align-items: center;">
+            <span style="display: inline-flex; align-items: center; gap: 6px;">
+              <span data-icon="activity" data-icon-size="15"></span>
+              <span>Ticket Activity &amp; Status Log</span>
+            </span>
+            <span class="mono" style="font-size: 0.74rem; color: var(--text-dim);" id="detailsLogCount">0 updates</span>
           </label>
-          <div class="timeline-container" id="detailsTimeline">
-            <!-- Timeline items rendered dynamically -->
-          </div>
+          <div class="timeline-container" id="detailsTimeline"></div>
         </div>
       </div>
 
-      <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 1.25rem; border-top: 1px solid var(--glass-border); padding-top: 1rem;">
+      <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 1.25rem; border-top: 1px solid var(--border-subtle); padding-top: 1rem;">
         <button type="button" class="btn btn-outline" id="btnDetailsModalDismiss">Close</button>
       </div>
     </div>
   </div>
 
-  <!-- Admin: Manage Complaint (Status, Assign, Priority, Notes) Modal -->
+  <!-- Admin: Manage Complaint Modal -->
   <div class="modal-overlay" id="assignModal">
     <div class="modal-box">
       <div class="modal-header">
         <div style="display: flex; align-items: center; gap: 8px;">
-          <span style="font-size: 1.3rem;">⚡</span>
-          <h3 style="font-family: var(--font-display); font-size: 1.3rem;">Admin Operations & Status Dispatch</h3>
+          <span data-icon="zap" data-icon-size="18" style="color: var(--primary-light);"></span>
+          <h3 style="font-size: 1.25rem; font-weight: 700;">Admin Operations &amp; Status Dispatch</h3>
         </div>
-        <button type="button" class="modal-close" id="btnAssignModalClose">&times;</button>
+        <button type="button" class="modal-close" id="btnAssignModalClose" aria-label="Close">&times;</button>
       </div>
 
       <form id="assignComplaintForm">
         <input type="hidden" id="assignComplaintId" />
 
         <div class="form-group">
-          <label class="form-label">Ticket Location & Details</label>
-          <div id="assignComplaintMeta" style="font-weight: 600; color: var(--primary-light); padding: 10px 14px; background: rgba(255, 255, 255, 0.05); border-radius: var(--radius-sm); border: 1px solid var(--glass-border); font-size: 0.9rem;">
+          <label class="form-label">Ticket Location &amp; Details</label>
+          <div id="assignComplaintMeta" class="details-desc-box" style="color: var(--primary-light); font-weight: 600; font-size: 0.9rem;">
             ...
           </div>
-          <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 6px;">
-            Student Reported Priority: <strong id="assignComplaintPriority" style="color: var(--text-main);">-</strong>
+          <div style="font-size: 0.84rem; color: var(--text-muted); margin-top: 6px;">
+            Student Reported Priority: <strong id="assignComplaintPriority" class="mono" style="color: var(--text-main);">-</strong>
           </div>
         </div>
 
         <div class="form-group">
           <label class="form-label" for="assignStatus">Update Ticket Status <span style="color: var(--danger);">*</span></label>
           <select id="assignStatus" class="form-control-glass" required>
-            <option value="PENDING">⏳ Pending Review (Awaiting Action)</option>
-            <option value="ASSIGNED">👤 Assigned to Technician</option>
-            <option value="IN_PROGRESS">🔧 In Progress (Work Commenced / Parts Requisitioned)</option>
-            <option value="RESOLVED">✅ Resolved (Work Inspected & Completed)</option>
-            <option value="REJECTED">❌ Rejected (Invalid / Duplicate / Not a Fault)</option>
+            <option value="PENDING">Pending Review (Awaiting Action)</option>
+            <option value="ASSIGNED">Assigned to Technician</option>
+            <option value="IN_PROGRESS">In Progress (Work Commenced)</option>
+            <option value="RESOLVED">Resolved (Work Inspected &amp; Completed)</option>
+            <option value="REJECTED">Rejected (Invalid / Duplicate)</option>
           </select>
         </div>
 
@@ -321,12 +352,15 @@
 
         <div class="form-group">
           <label class="form-label" for="assignNote">Administrative / Dispatch Remarks</label>
-          <textarea id="assignNote" class="form-control-glass" rows="2" placeholder="e.g. Work inspected and verified by Admin, or Dispatched to senior electrician..."></textarea>
+          <textarea id="assignNote" class="form-control-glass" rows="2" placeholder="e.g. Dispatched to senior electrical technician..."></textarea>
         </div>
 
-        <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 1.75rem;">
+        <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 1.5rem;">
           <button type="button" class="btn btn-outline" id="btnAssignModalCancel">Cancel</button>
-          <button type="submit" class="btn btn-primary" id="btnSaveAssign">💾 Save & Apply Updates</button>
+          <button type="submit" class="btn btn-primary" id="btnSaveAssign">
+            <span data-icon="save" data-icon-size="16"></span>
+            <span>Save &amp; Apply Updates</span>
+          </button>
         </div>
       </form>
     </div>
@@ -336,16 +370,19 @@
   <div class="modal-overlay" id="statusModal">
     <div class="modal-box">
       <div class="modal-header">
-        <h3 style="font-family: var(--font-display); font-size: 1.3rem;">🛠️ Update Work Order Status</h3>
-        <button type="button" class="modal-close" id="btnStatusModalClose">&times;</button>
+        <h3 style="font-size: 1.25rem; font-weight: 700; display: inline-flex; align-items: center; gap: 8px;">
+          <span data-icon="wrench" data-icon-size="18"></span>
+          <span>Update Work Order Status</span>
+        </h3>
+        <button type="button" class="modal-close" id="btnStatusModalClose" aria-label="Close">&times;</button>
       </div>
 
       <form id="statusComplaintForm">
         <input type="hidden" id="statusComplaintId" />
 
         <div class="form-group">
-          <label class="form-label">Ticket Location & Description</label>
-          <div id="statusComplaintMeta" style="font-weight: 600; color: var(--secondary); padding: 10px 14px; background: rgba(255, 255, 255, 0.05); border-radius: var(--radius-sm); border: 1px solid var(--glass-border); font-size: 0.9rem;">
+          <label class="form-label">Ticket Location &amp; Description</label>
+          <div id="statusComplaintMeta" class="details-desc-box" style="color: var(--primary-light); font-weight: 600; font-size: 0.9rem;">
             ...
           </div>
         </div>
@@ -353,33 +390,35 @@
         <div class="form-group">
           <label class="form-label" for="statusNewState">New Status <span style="color: var(--danger);">*</span></label>
           <select id="statusNewState" class="form-control-glass" required>
-            <option value="IN_PROGRESS">🔧 In Progress (Work Commenced / Parts Requisitioned)</option>
-            <option value="RESOLVED">✅ Resolved (Work Completed & Tested)</option>
-            <option value="REJECTED">❌ Rejected (Duplicate / Not a Maintenance Fault)</option>
+            <option value="IN_PROGRESS">In Progress (Work Commenced / Parts Requisitioned)</option>
+            <option value="RESOLVED">Resolved (Work Completed &amp; Tested)</option>
+            <option value="REJECTED">Rejected (Duplicate / Not a Maintenance Fault)</option>
           </select>
         </div>
 
         <div class="form-group">
           <label class="form-label" for="statusNote">Technician Resolution / Action Note <span style="color: var(--danger);">*</span></label>
-          <textarea id="statusNote" class="form-control-glass" rows="3" placeholder="Describe the diagnostic actions taken or repair outcome (e.g. Replaced capacitor on outdoor AC unit, tested air temperature at 18°C)..." required></textarea>
+          <textarea id="statusNote" class="form-control-glass" rows="3" placeholder="Describe the diagnostic actions taken or repair outcome..." required></textarea>
         </div>
 
-        <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 1.75rem;">
+        <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 1.5rem;">
           <button type="button" class="btn btn-outline" id="btnStatusModalCancel">Cancel</button>
-          <button type="submit" class="btn btn-primary" id="btnSaveStatus">💾 Save Update & Log Activity</button>
+          <button type="submit" class="btn btn-primary" id="btnSaveStatus">
+            <span data-icon="save" data-icon-size="16"></span>
+            <span>Save Update &amp; Log Activity</span>
+          </button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Toast Notification Container -->
   <div class="toast-container" id="toastContainer"></div>
 
-  <!-- Footer -->
   <footer>
-    <p>&copy; 2026 University Maintenance & Complaint Management System | CP-3 Implementation</p>
+    <p>&copy; 2026 University Maintenance &amp; Complaint Management System</p>
   </footer>
 
+  <script src="js/icons.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

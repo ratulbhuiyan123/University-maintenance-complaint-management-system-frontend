@@ -5,110 +5,262 @@
     (function() {
       var theme = localStorage.getItem('campuscare-theme') || 'dark';
       document.documentElement.setAttribute('data-theme', theme);
+      if (theme === 'dark') document.documentElement.classList.add('dark');
     })();
   </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CampusCare — University Maintenance & Facility Management</title>
+  <title>CampusCare — University Maintenance Portal</title>
   <link rel="stylesheet" href="css/style.css">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏛️</text></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C8E0F4' stroke-width='2'><path d='M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z'/><path d='M10 6h4'/><path d='M10 10h4'/><path d='M10 14h4'/></svg>">
 </head>
 <body>
 
-  <!-- Top Glass Navigation Bar -->
+  <!-- Sticky Neumorphic Navbar -->
   <nav class="navbar">
-    <a href="index.html" class="nav-brand">
-      <div class="nav-brand-icon">🏛️</div>
-      <div class="nav-brand-title">
-        <h2>CampusCare</h2>
-        <span>University Facility Portal</span>
-      </div>
-    </a>
+    <div class="navbar-inner">
+      <a href="index.html" class="nav-brand">
+        <div class="nav-brand-icon" data-icon="building" data-icon-size="20"></div>
+        <div class="nav-brand-title">
+          <h2>CampusCare</h2>
+          <span>University Facility Portal</span>
+        </div>
+      </a>
 
-    <!-- Mobile Header Actions (Theme + Hamburger) -->
-    <div class="nav-mobile-actions">
-      <button type="button" class="theme-toggle-btn" id="themeToggleBtnMobile" title="Switch Theme" aria-label="Toggle theme">
-        <span class="theme-icon">🌙</span>
-      </button>
-      <button type="button" class="nav-hamburger-btn" id="navHamburgerBtn" title="Toggle navigation menu" aria-label="Toggle navigation menu" aria-expanded="false">
-        <span class="hamburger-bar"></span>
-        <span class="hamburger-bar"></span>
-        <span class="hamburger-bar"></span>
-      </button>
-    </div>
-
-    <!-- Navigation Links -->
-    <ul class="nav-links" id="navLinks">
-      <li><a href="index.html" class="active">Home</a></li>
-      <li><a href="dashboard.html">Dashboard</a></li>
-      <li><a href="new-complaint.html">+ New Report</a></li>
-      <li class="nav-theme-desktop">
-        <button type="button" class="theme-toggle-btn" id="themeToggleBtn" title="Switch Theme" aria-label="Toggle theme">
-          <span class="theme-icon">🌙</span>
-          <span class="theme-label">Dark</span>
+      <div class="nav-mobile-actions">
+        <button type="button" class="theme-toggle-btn" id="themeToggleBtnMobile" title="Switch Theme" aria-label="Toggle theme">
+          <span class="theme-icon" data-icon="moon" data-icon-size="16"></span>
         </button>
-      </li>
-      <li>
-        <span id="navUserBadge" style="display: none;"></span>
-      </li>
-      <li><a href="login.html" id="logoutBtn" class="btn-nav-action">Sign In</a></li>
-    </ul>
+        <button type="button" class="nav-hamburger-btn" id="navHamburgerBtn" title="Toggle navigation menu" aria-label="Toggle navigation menu" aria-expanded="false">
+          <span class="hamburger-bar"></span>
+          <span class="hamburger-bar"></span>
+          <span class="hamburger-bar"></span>
+        </button>
+      </div>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html" class="active"><span data-icon="home" data-icon-size="16"></span> Home</a></li>
+        <li><a href="dashboard.html"><span data-icon="dashboard" data-icon-size="16"></span> Dashboard</a></li>
+        <li><a href="new-complaint.html"><span data-icon="plusCircle" data-icon-size="16"></span> New Report</a></li>
+        <li class="nav-theme-desktop">
+          <button type="button" class="theme-toggle-btn" id="themeToggleBtn" title="Switch Theme" aria-label="Toggle theme">
+            <span class="theme-icon" data-icon="moon" data-icon-size="15"></span>
+            <span class="theme-label">Dark</span>
+          </button>
+        </li>
+        <li>
+          <span id="navUserBadge" style="display: none;"></span>
+        </li>
+        <li><a href="login.html" id="logoutBtn" class="btn-nav-action">Sign In</a></li>
+      </ul>
+    </div>
   </nav>
 
   <!-- Main Content -->
   <main class="main-content">
-    
-    <!-- Hero Glass Section -->
-    <section class="hero-glass">
-      <div class="hero-badge">
-        <span>✨ Modern Facilities Management System</span>
+
+    <!-- Split-Screen Hero Section -->
+    <section class="hero-split">
+      <div class="hero-copy">
+        <div class="hero-badge">
+          <span data-icon="activity" data-icon-size="14"></span>
+          <span>Campus Maintenance Operations</span>
+        </div>
+        <h1>
+          Northern University <span class="accent-text">Facility &amp; Complaint</span> Portal
+        </h1>
+        <p>
+          Report electrical faults, HVAC leaks, projector issues, plumbing repairs, or network dead zones across campus buildings with live technician tracking and audit logs.
+        </p>
+        <div class="hero-actions">
+          <a href="new-complaint.html" class="btn btn-primary">
+            <span data-icon="wrench" data-icon-size="18"></span>
+            <span>Report Maintenance Issue</span>
+          </a>
+          <a href="dashboard.html" class="btn btn-outline">
+            <span data-icon="clipboard" data-icon-size="18"></span>
+            <span>Track Ticket Status</span>
+          </a>
+        </div>
       </div>
-      <h1>Northern University Maintenance & Complaint management Portal</h1>
-      <p>
-        Report malfunctioning air conditioning, flickering projectors, electrical faults, plumbing leaks, 
-        or network dead zones across campus rooms in real-time with full transparency.
-      </p>
-      <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
-        <a href="new-complaint.html" class="btn btn-primary" style="padding: 14px 28px; font-size: 1.05rem;">
-          🛠️ Report Maintenance Issue
-        </a>
-        <a href="dashboard.html" class="btn btn-outline" style="padding: 14px 24px; font-size: 1.05rem;">
-          📊 Track Ticket Status
-        </a>
+
+      <!-- Tactile Vector Visual Panel (No Images) -->
+      <div class="hero-visual-panel" aria-label="Live Ticket Lifecycle Preview">
+        <div class="hero-preview-row">
+          <div class="hero-preview-left">
+            <div class="hero-preview-icon" data-icon="zap" data-icon-size="18"></div>
+            <div>
+              <div class="hero-preview-title">Room 201 — Ceiling Fan Vibration</div>
+              <div class="hero-preview-sub">Ticket #104 &bull; Electrical</div>
+            </div>
+          </div>
+          <span class="badge-glass badge-pending">PENDING</span>
+        </div>
+
+        <div class="hero-preview-row">
+          <div class="hero-preview-left">
+            <div class="hero-preview-icon" data-icon="snowflake" data-icon-size="18"></div>
+            <div>
+              <div class="hero-preview-title">Room 304 — Split AC Water Leak</div>
+              <div class="hero-preview-sub">Ticket #103 &bull; HVAC</div>
+            </div>
+          </div>
+          <span class="badge-glass badge-assigned">ASSIGNED</span>
+        </div>
+
+        <div class="hero-preview-row">
+          <div class="hero-preview-left">
+            <div class="hero-preview-icon" data-icon="monitor" data-icon-size="18"></div>
+            <div>
+              <div class="hero-preview-title">Hall 1A — Projector Lamp Fault</div>
+              <div class="hero-preview-sub">Ticket #102 &bull; Multimedia</div>
+            </div>
+          </div>
+          <span class="badge-glass badge-in-progress">IN_PROGRESS</span>
+        </div>
+
+        <div class="hero-preview-row">
+          <div class="hero-preview-left">
+            <div class="hero-preview-icon" data-icon="checkCircle" data-icon-size="18"></div>
+            <div>
+              <div class="hero-preview-title">Medical Center — Tap Valve Replaced</div>
+              <div class="hero-preview-sub">Ticket #101 &bull; Plumbing</div>
+            </div>
+          </div>
+          <span class="badge-glass badge-resolved">RESOLVED</span>
+        </div>
       </div>
     </section>
 
-    <!-- Key Feature Glass Cards -->
-    <section class="features-grid">
-      <div class="feature-glass-card">
-        <div class="icon-box">📍</div>
-        <h3>Multi-Location Reporting</h3>
-        <p>Report issues in multiple lecture halls and labs simultaneously with independent categories per room.</p>
-      </div>
+    <!-- Zig-Zag Feature Rows (No 3-Equal-Column Grid) -->
+    <section class="feature-zigzag-list">
 
-      <div class="feature-glass-card">
-        <div class="icon-box">⚡</div>
-        <h3>Live Status Pipeline</h3>
-        <p>Track tickets live from PENDING review, technician ASSIGNMENT, IN_PROGRESS repair to final RESOLUTION.</p>
-      </div>
+      <!-- Row 1: Text Left, Visual Right -->
+      <article class="feature-zigzag-row">
+        <div class="feature-zigzag-copy">
+          <div class="feature-step-tag">
+            <span data-icon="mapPin" data-icon-size="14"></span>
+            <span>01 / Multi-Location Dispatch</span>
+          </div>
+          <h3>Batch Reporting Across 7 Floors</h3>
+          <p>
+            Select multiple lecture halls, computer labs, or library wings together and assign distinct issue categories with complainant-owned urgency levels in a single submission.
+          </p>
+          <div class="feature-meta-chips">
+            <span class="feature-meta-chip"><span data-icon="building" data-icon-size="14"></span> 3 Campus Buildings</span>
+            <span class="feature-meta-chip"><span data-icon="tag" data-icon-size="14"></span> 13 Maintenance Categories</span>
+          </div>
+        </div>
+        <div class="feature-zigzag-visual">
+          <div class="schematic-node">
+            <span style="font-weight: 600; display: inline-flex; align-items: center; gap: 8px;">
+              <span data-icon="mapPin" data-icon-size="16"></span> Floor 2 — Programming Lab 1
+            </span>
+            <span class="badge-glass badge-assigned">Selected</span>
+          </div>
+          <div class="schematic-node">
+            <span style="font-weight: 600; display: inline-flex; align-items: center; gap: 8px;">
+              <span data-icon="mapPin" data-icon-size="16"></span> Floor 3 — AI Research Lab
+            </span>
+            <span class="badge-glass badge-assigned">Selected</span>
+          </div>
+          <div class="schematic-node">
+            <span style="font-weight: 600; display: inline-flex; align-items: center; gap: 8px;">
+              <span data-icon="tag" data-icon-size="16"></span> Electrical &amp; HVAC Categories
+            </span>
+            <span class="mono" style="font-size: 0.78rem; color: var(--primary-light);">4 Tickets Ready</span>
+          </div>
+        </div>
+      </article>
 
-      <div class="feature-glass-card">
-        <div class="icon-box">🛡️</div>
-        <h3>Role-Based Access</h3>
-        <p>Granular portals for Students, Maintenance Staff, and University Administrators with audit logging.</p>
-      </div>
+      <!-- Row 2 (Reversed): Visual Left, Text Right -->
+      <article class="feature-zigzag-row reverse">
+        <div class="feature-zigzag-copy">
+          <div class="feature-step-tag">
+            <span data-icon="clock" data-icon-size="14"></span>
+            <span>02 / Real-Time Audit Trail</span>
+          </div>
+          <h3>Transparent Status Transitions &amp; Repair Logs</h3>
+          <p>
+            Every work order moves strictly from Pending Review to Technician Assignment, In-Progress Diagnostics, and Verified Resolution with timestamped actor notes at each stage.
+          </p>
+          <div class="feature-meta-chips">
+            <span class="feature-meta-chip"><span data-icon="fileText" data-icon-size="14"></span> Immutable Status Logs</span>
+            <span class="feature-meta-chip"><span data-icon="award" data-icon-size="14"></span> Staff Performance Tiers</span>
+          </div>
+        </div>
+        <div class="feature-zigzag-visual">
+          <div class="schematic-node">
+            <span style="font-weight: 600; display: inline-flex; align-items: center; gap: 8px;">
+              <span data-icon="user" data-icon-size="16"></span> Student Filed Report
+            </span>
+            <span class="badge-glass badge-pending">PENDING</span>
+          </div>
+          <div class="schematic-node">
+            <span style="font-weight: 600; display: inline-flex; align-items: center; gap: 8px;">
+              <span data-icon="shieldCheck" data-icon-size="16"></span> Admin Assigned Technician
+            </span>
+            <span class="badge-glass badge-assigned">ASSIGNED</span>
+          </div>
+          <div class="schematic-node">
+            <span style="font-weight: 600; display: inline-flex; align-items: center; gap: 8px;">
+              <span data-icon="checkCircle" data-icon-size="16"></span> Repair Verified &amp; Closed
+            </span>
+            <span class="badge-glass badge-resolved">RESOLVED</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Row 3: Text Left, Visual Right -->
+      <article class="feature-zigzag-row">
+        <div class="feature-zigzag-copy">
+          <div class="feature-step-tag">
+            <span data-icon="shield" data-icon-size="14"></span>
+            <span>03 / Role-Based Governance</span>
+          </div>
+          <h3>Isolated Portals for Student, Staff, and Admin</h3>
+          <p>
+            Students own their complaint text and priority while pending. Field technicians update only assigned orders with mandatory notes. Facility administrators oversee dispatch, status, and staff tiers.
+          </p>
+          <div class="feature-meta-chips">
+            <span class="feature-meta-chip"><span data-icon="graduation" data-icon-size="14"></span> Student Portal</span>
+            <span class="feature-meta-chip"><span data-icon="wrench" data-icon-size="14"></span> Staff Workbench</span>
+            <span class="feature-meta-chip"><span data-icon="shieldCheck" data-icon-size="14"></span> Admin Directorate</span>
+          </div>
+        </div>
+        <div class="feature-zigzag-visual">
+          <div class="schematic-node">
+            <span style="font-weight: 600; display: inline-flex; align-items: center; gap: 8px;">
+              <span data-icon="graduation" data-icon-size="16"></span> Student Service Portal
+            </span>
+            <span class="mono" style="font-size: 0.78rem; color: var(--text-muted);">Complainant Ownership</span>
+          </div>
+          <div class="schematic-node">
+            <span style="font-weight: 600; display: inline-flex; align-items: center; gap: 8px;">
+              <span data-icon="wrench" data-icon-size="16"></span> Field Staff Console
+            </span>
+            <span class="mono" style="font-size: 0.78rem; color: var(--text-muted);">Tier &amp; Work Orders</span>
+          </div>
+          <div class="schematic-node">
+            <span style="font-weight: 600; display: inline-flex; align-items: center; gap: 8px;">
+              <span data-icon="shieldCheck" data-icon-size="16"></span> Facility Directorate
+            </span>
+            <span class="mono" style="font-size: 0.78rem; color: var(--text-muted);">Dispatch &amp; Staff Ranks</span>
+          </div>
+        </div>
+      </article>
+
     </section>
 
   </main>
 
-  <!-- Toast Notification Container -->
   <div class="toast-container" id="toastContainer"></div>
 
-  <!-- Footer -->
   <footer>
-    <p>&copy; 2026 University Maintenance & Complaint Management System | CP-2 Implementation</p>
+    <p>&copy; 2026 University Maintenance &amp; Complaint Management System</p>
   </footer>
 
+  <script src="js/icons.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

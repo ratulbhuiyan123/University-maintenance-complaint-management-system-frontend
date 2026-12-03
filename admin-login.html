@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <script>
-    (function() {
-      var theme = localStorage.getItem('campuscare-theme') || 'dark';
+    (function () {
+      var theme = localStorage.getItem('campuscare-theme') || 'light';
       document.documentElement.setAttribute('data-theme', theme);
       if (theme === 'dark') document.documentElement.classList.add('dark');
 
@@ -18,122 +19,128 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Admin Directorate Sign In — CampusCare</title>
   <link rel="stylesheet" href="css/style.css">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C8E0F4' stroke-width='2'><path d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'/><path d='m9 12 2 2 4-4'/></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230066cc' stroke-width='1.8'><path d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'/><path d='m9 12 2 2 4-4'/></svg>">
 </head>
+
 <body>
 
-  <nav class="navbar">
-    <div class="navbar-inner">
-      <a href="index.html" class="nav-brand">
-        <div class="nav-brand-icon" data-icon="building" data-icon-size="20"></div>
-        <div class="nav-brand-title">
-          <h2>CampusCare</h2>
-          <span>University Facility Portal</span>
-        </div>
-      </a>
+  <div class="nav-sticky-wrap">
+    <nav class="navbar glass">
+      <div class="navbar-inner">
+        <a href="index.html" class="nav-brand">
+          <div class="nav-brand-icon" data-icon="building" data-icon-size="22"></div>
+          <div class="nav-brand-title">
+            <h2>CampusCare</h2>
+            <span>Northern University</span>
+          </div>
+        </a>
 
-      <div class="nav-mobile-actions">
-        <button type="button" class="theme-toggle-btn" id="themeToggleBtnMobile" title="Switch Theme" aria-label="Toggle theme">
-          <span class="theme-icon" data-icon="moon" data-icon-size="16"></span>
-        </button>
-        <button type="button" class="nav-hamburger-btn" id="navHamburgerBtn" title="Toggle navigation menu" aria-label="Toggle navigation menu" aria-expanded="false">
-          <span class="hamburger-bar"></span>
-          <span class="hamburger-bar"></span>
-          <span class="hamburger-bar"></span>
-        </button>
-      </div>
-
-      <ul class="nav-links" id="navLinks">
-        <li><a href="index.html"><span data-icon="home" data-icon-size="16"></span> Home</a></li>
-        <li><a href="dashboard.html"><span data-icon="dashboard" data-icon-size="16"></span> Dashboard</a></li>
-        <li><a href="new-complaint.html"><span data-icon="plusCircle" data-icon-size="16"></span> New Report</a></li>
-        <li class="nav-theme-desktop">
-          <button type="button" class="theme-toggle-btn" id="themeToggleBtn" title="Switch Theme" aria-label="Toggle theme">
-            <span class="theme-icon" data-icon="moon" data-icon-size="15"></span>
-            <span class="theme-label">Dark</span>
+        <div class="nav-mobile-actions">
+          <button type="button" class="theme-toggle-btn" id="themeToggleBtnMobile" title="Adjust Scrim Contrast" aria-label="Toggle contrast">
+            <span class="theme-icon" data-icon="sun" data-icon-size="18"></span>
           </button>
-        </li>
-        <li>
-          <span id="navUserBadge" style="display: none;"></span>
-        </li>
-        <li><a href="login.html" id="logoutBtn" class="btn-nav-action">Sign In</a></li>
-      </ul>
-    </div>
-  </nav>
+          <button type="button" class="nav-hamburger-btn" id="navHamburgerBtn" title="Toggle navigation menu" aria-label="Toggle navigation menu" aria-expanded="false">
+            <span class="hamburger-bar"></span>
+            <span class="hamburger-bar"></span>
+            <span class="hamburger-bar"></span>
+          </button>
+        </div>
+
+        <ul class="nav-links" id="navLinks">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="dashboard.html">Dashboard</a></li>
+          <li><a href="new-complaint.html">New Complaint</a></li>
+          <li class="nav-theme-desktop">
+            <button type="button" class="theme-toggle-btn" id="themeToggleBtn" title="Adjust Scrim Contrast" aria-label="Toggle contrast">
+              <span class="theme-icon" data-icon="sun" data-icon-size="18"></span>
+              <span class="theme-label">Light</span>
+            </button>
+          </li>
+          <li>
+            <span id="navUserBadge" style="display: none;"></span>
+          </li>
+          <li><a href="login.html" id="logoutBtn" class="btn-nav-action">Sign In</a></li>
+        </ul>
+      </div>
+    </nav>
+  </div>
 
   <main class="main-content">
-    <div class="neu-panel" style="max-width: 490px; margin: 2rem auto;">
+    <form id="loginForm" data-portal-role="ADMIN" class="card-action-stack" style="max-width: 500px; margin: 16px auto;">
+      <div class="form-glass-card glass">
 
-      <div class="portal-switch-tabs">
-        <a href="student-login.html" class="portal-switch-tab"><span data-icon="graduation" data-icon-size="15"></span> Student</a>
-        <a href="staff-login.html" class="portal-switch-tab"><span data-icon="wrench" data-icon-size="15"></span> Staff</a>
-        <a href="admin-login.html" class="portal-switch-tab active"><span data-icon="shield" data-icon-size="15"></span> Admin</a>
-      </div>
+        <div class="portal-switch-tabs">
+          <a href="student-login.html" class="portal-switch-tab"><span data-icon="graduation" data-icon-size="16"></span> Student</a>
+          <a href="staff-login.html" class="portal-switch-tab"><span data-icon="wrench" data-icon-size="16"></span> Staff</a>
+          <a href="admin-login.html" class="portal-switch-tab active"><span data-icon="shield" data-icon-size="16"></span> Admin</a>
+        </div>
 
-      <div style="text-align: center; margin-bottom: 1.75rem;">
-        <div class="form-header-icon" style="margin: 0 auto 0.85rem auto;" data-icon="shieldCheck" data-icon-size="28"></div>
-        <div class="role-pill-header">FACILITY DIRECTORATE CONSOLE</div>
-        <h1 style="font-size: 1.8rem; font-weight: 700; color: var(--text-main);">Admin Sign In</h1>
-        <p style="color: var(--text-secondary); font-size: 0.92rem; margin-top: 4px;">Directorate access for campus facility oversight, dispatch &amp; staff tiers</p>
-      </div>
+        <div style="text-align: center; margin-bottom: 24px;">
+          <div class="form-header-icon" style="margin: 0 auto 12px auto;" data-icon="shieldCheck" data-icon-size="24"></div>
+          <div class="role-pill-header">FACILITY DIRECTORATE CONSOLE</div>
+          <h1 style="font-size: 32px; font-weight: 600; color: var(--ink);">Admin Sign In</h1>
+          <p style="color: var(--ink-secondary); font-size: 15px; margin-top: 4px;">Directorate access for campus facility oversight, dispatch &amp; staff tiers</p>
+        </div>
 
-      <form id="loginForm" data-portal-role="ADMIN">
         <div class="form-group">
           <label class="form-label" for="email">Administrator Campus Email</label>
-          <input type="email" id="email" class="form-control-glass" placeholder="e.g. admin@campus.edu" required autocomplete="email" />
+          <input type="email" id="email" class="form-control-glass" placeholder="e.g. admin@campus.edu" required
+            autocomplete="email" />
         </div>
 
-        <div class="form-group">
+        <div class="form-group" style="margin-bottom: 0;">
           <label class="form-label" for="password">Password</label>
-          <input type="password" id="password" class="form-control-glass" placeholder="••••••••" required autocomplete="current-password" />
+          <input type="password" id="password" class="form-control-glass" placeholder="••••••••" required
+            autocomplete="current-password" />
         </div>
 
-        <button type="submit" class="btn btn-primary btn-block" style="margin-top: 0.5rem;">
-          <span data-icon="login" data-icon-size="17"></span>
-          <span>Sign In to Admin Console</span>
-        </button>
-      </form>
-
-      <div style="margin-top: 1.5rem; text-align: center; font-size: 0.88rem; color: var(--text-muted); display: flex; justify-content: center; align-items: center; gap: 6px;">
-        <span data-icon="lock" data-icon-size="14"></span>
-        <span>Access restricted strictly to university facility directors.</span>
-      </div>
-
-      <div class="test-accounts-box">
-        <div class="test-accounts-title">
-          <span data-icon="key" data-icon-size="15"></span>
-          <span>Admin Demo Credentials:</span>
+        <div style="margin-top: 18px; text-align: center; font-size: 13px; color: var(--ink-secondary); display: flex; justify-content: center; align-items: center; gap: 6px;">
+          <span data-icon="lock" data-icon-size="14"></span>
+          <span>Access restricted strictly to university facility directors.</span>
         </div>
-        <div class="test-cred-list">
-          <div class="test-cred-row">
-            <span class="test-cred-label">Director:</span>
-            <code class="test-cred-code">admin@campus.edu</code>
-            <button type="button" class="btn-copy-cred" data-copy="admin@campus.edu" data-field="email" title="Copy Admin Email" aria-label="Copy Admin Email">
-              <span class="copy-icon" data-icon="copy" data-icon-size="13"></span>
-              <span class="copy-text">Copy</span>
-            </button>
+
+        <div class="test-accounts-box">
+          <div class="test-accounts-title">
+            <span data-icon="key" data-icon-size="15"></span>
+            <span>Admin Demo Credentials</span>
           </div>
-          <div class="test-cred-row">
-            <span class="test-cred-label">Password:</span>
-            <code class="test-cred-code">password123</code>
-            <button type="button" class="btn-copy-cred" data-copy="password123" data-field="password" title="Copy Password" aria-label="Copy Password">
-              <span class="copy-icon" data-icon="copy" data-icon-size="13"></span>
-              <span class="copy-text">Copy</span>
-            </button>
+          <div class="test-cred-list">
+            <div class="test-cred-row">
+              <span class="test-cred-label">Director:</span>
+              <code class="test-cred-code">admin@campus.edu</code>
+              <button type="button" class="btn-copy-cred" data-copy="admin@campus.edu" data-field="email" title="Copy Admin Email" aria-label="Copy Admin Email">
+                <span class="copy-icon" data-icon="copy" data-icon-size="14"></span>
+                <span class="copy-text">Copy</span>
+              </button>
+            </div>
+            <div class="test-cred-row">
+              <span class="test-cred-label">Password:</span>
+              <code class="test-cred-code">password123</code>
+              <button type="button" class="btn-copy-cred" data-copy="password123" data-field="password" title="Copy Password" aria-label="Copy Password">
+                <span class="copy-icon" data-icon="copy" data-icon-size="14"></span>
+                <span class="copy-text">Copy</span>
+              </button>
+            </div>
           </div>
         </div>
+
       </div>
 
-    </div>
+      <button type="submit" class="btn btn-primary btn-pill-lg glass blue">
+        <span data-icon="login" data-icon-size="20"></span>
+        <span>Sign In to Admin Console</span>
+      </button>
+    </form>
   </main>
 
   <div class="toast-container" id="toastContainer"></div>
 
   <footer>
-    <p>&copy; 2026 University Maintenance &amp; Complaint Management System | Admin Console</p>
+    <p>&copy; 2026 Northern University Bangladesh &middot; Admin Directorate</p>
   </footer>
 
   <script src="js/icons.js"></script>
   <script src="js/app.js"></script>
 </body>
+
 </html>

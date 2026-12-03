@@ -42,12 +42,11 @@ function showToast(message, type = 'info') {
   }
 
   const toast = document.createElement('div');
-  toast.className = 'toast ' + type;
+  toast.className = 'toast glass ' + type;
   const iconName = type === 'success' ? 'checkCircle' : (type === 'error' ? 'xCircle' : 'info');
-  const iconColor = type === 'success' ? 'var(--success)' : (type === 'error' ? 'var(--danger)' : 'var(--primary-light)');
 
   toast.innerHTML = `
-    <span style="color: ${iconColor}; display: inline-flex;">${iconSvg(iconName, 18)}</span>
+    <span style="color: #ffffff; display: inline-flex;">${iconSvg(iconName, 20)}</span>
     <span style="flex: 1;">${message}</span>
   `;
 
@@ -96,7 +95,7 @@ function getAuthData() {
         name: payload.name || payload.email || 'User'
       };
       localStorage.setItem('user', JSON.stringify(user));
-    } catch (e) {}
+    } catch (e) { }
   }
 
   return { token, user };
@@ -123,7 +122,7 @@ function applyTheme(theme) {
     document.documentElement.classList.remove('dark');
   }
   const isLight = theme === 'light';
-  
+
   document.querySelectorAll('.theme-toggle-btn').forEach(btn => {
     const iconEl = btn.querySelector('.theme-icon');
     const labelEl = btn.querySelector('.theme-label');
@@ -213,10 +212,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (token && currentUser) {
     if (navUserBadge) {
+      const initial = (currentUser.name || 'U').trim().charAt(0).toUpperCase();
       navUserBadge.style.display = 'inline-flex';
       navUserBadge.className = 'nav-user-badge';
       navUserBadge.innerHTML = `
-        <span style="display: inline-flex; align-items: center; gap: 6px;">${iconSvg('user', 14)} ${currentUser.name || 'User'}</span>
+        <span class="nav-avatar-circle">${escapeSafeHtml(initial)}</span>
+        <span>${escapeSafeHtml(currentUser.name || 'User')}</span>
         <span class="role-pill">${(currentUser.role || 'STUDENT').toUpperCase()}</span>
       `;
     }
@@ -752,7 +753,7 @@ async function initReportForm(token, form) {
     const filtered = cachedMetadata.rooms.filter(room => {
       const matchBldg = (activeBuildingFilter === 'ALL') || (room.buildingName === activeBuildingFilter);
       const matchFloor = (activeFloorFilter === 'ALL') || (getRoomFloor(room) === activeFloorFilter);
-      const matchSearch = !query || 
+      const matchSearch = !query ||
         (room.RoomNumber && room.RoomNumber.toLowerCase().includes(query)) ||
         (room.displayName && room.displayName.toLowerCase().includes(query)) ||
         (room.buildingName && room.buildingName.toLowerCase().includes(query));
@@ -1189,49 +1190,49 @@ function updateDashboardRoleUI(currentUser) {
   if (role === 'ADMIN') {
     if (roleEl) {
       roleEl.textContent = 'ADMIN';
-      roleEl.className = 'badge-glass badge-rejected';
+      roleEl.className = 'badge-glass badge-assigned';
     }
-    if (portalBadge) portalBadge.innerHTML = `${iconSvg('shieldCheck', 14)} CAMPUS OPERATIONS CONSOLE`;
-    if (titleEl) titleEl.innerHTML = `Campus Maintenance <span style="color: var(--primary-light);">Operations Center</span>`;
+    if (portalBadge) portalBadge.innerHTML = `${iconSvg('shieldCheck', 16)} Campus Operations Console`;
+    if (titleEl) titleEl.textContent = 'Campus Operations Center';
     if (subTitleEl) subTitleEl.textContent = 'Campus-wide facility oversight, technician dispatch, and status resolution.';
-    if (btnReport) btnReport.innerHTML = `${iconSvg('plusCircle', 17)} <span>Log Maintenance Report</span>`;
+    if (btnReport) btnReport.innerHTML = `${iconSvg('plusCircle', 22)} <span>New Complaint</span>`;
     if (btnExport) btnExport.style.display = 'inline-flex';
 
-    if (titleTotal) titleTotal.textContent = 'Total Campus Reports';
-    if (titlePending) titlePending.textContent = 'Needs Action (Pending)';
-    if (titleProgress) titleProgress.textContent = 'Active Work Orders';
-    if (titleResolved) titleResolved.textContent = 'Resolved & Closed';
+    if (titleTotal) titleTotal.textContent = 'Total Reports';
+    if (titlePending) titlePending.textContent = 'Submitted';
+    if (titleProgress) titleProgress.textContent = 'In Progress';
+    if (titleResolved) titleResolved.textContent = 'Resolved';
   } else if (role === 'STAFF') {
     if (roleEl) {
       roleEl.textContent = 'STAFF';
       roleEl.className = 'badge-glass badge-in-progress';
     }
-    if (portalBadge) portalBadge.innerHTML = `${iconSvg('wrench', 14)} TECHNICIAN WORK ORDERS`;
-    if (titleEl) titleEl.innerHTML = `Technician <span style="color: var(--primary-light);">Work Orders</span>`;
+    if (portalBadge) portalBadge.innerHTML = `${iconSvg('wrench', 16)} Technician Workbench`;
+    if (titleEl) titleEl.textContent = `Welcome, ${currentUser.name || 'Technician'}`;
     if (subTitleEl) subTitleEl.textContent = 'Active maintenance jobs and inspection requests assigned to your department.';
-    if (btnReport) btnReport.innerHTML = `${iconSvg('plusCircle', 17)} <span>Report New Fault</span>`;
+    if (btnReport) btnReport.innerHTML = `${iconSvg('plusCircle', 22)} <span>New Complaint</span>`;
     if (btnExport) btnExport.style.display = 'none';
 
     if (titleTotal) titleTotal.textContent = 'Assigned Jobs';
-    if (titlePending) titlePending.textContent = 'Pending Inspection';
-    if (titleProgress) titleProgress.textContent = 'Work In Progress';
-    if (titleResolved) titleResolved.textContent = 'Resolved Jobs';
+    if (titlePending) titlePending.textContent = 'Submitted';
+    if (titleProgress) titleProgress.textContent = 'In Progress';
+    if (titleResolved) titleResolved.textContent = 'Resolved';
   } else {
     // Student
     if (roleEl) {
       roleEl.textContent = 'STUDENT';
-      roleEl.className = 'badge-glass badge-assigned';
+      roleEl.className = 'badge-glass badge-pending';
     }
-    if (portalBadge) portalBadge.innerHTML = `${iconSvg('graduation', 14)} STUDENT SERVICE PORTAL`;
-    if (titleEl) titleEl.innerHTML = `Welcome, <span style="color: var(--primary-light);">${currentUser.name || 'Student'}</span>`;
+    if (portalBadge) portalBadge.innerHTML = `${iconSvg('graduation', 16)} Student Service Portal`;
+    if (titleEl) titleEl.textContent = `Welcome, ${currentUser.name || 'Student'}`;
     if (subTitleEl) subTitleEl.textContent = 'Track your reported campus facility requests and repair progress.';
-    if (btnReport) btnReport.innerHTML = `${iconSvg('plusCircle', 17)} <span>Report Maintenance Issue</span>`;
+    if (btnReport) btnReport.innerHTML = `${iconSvg('plusCircle', 22)} <span>New Complaint</span>`;
     if (btnExport) btnExport.style.display = 'none';
 
-    if (titleTotal) titleTotal.textContent = 'My Total Reports';
-    if (titlePending) titlePending.textContent = 'Pending Review';
-    if (titleProgress) titleProgress.textContent = 'Under Repair';
-    if (titleResolved) titleResolved.textContent = 'Resolved Issues';
+    if (titleTotal) titleTotal.textContent = 'Total Reports';
+    if (titlePending) titlePending.textContent = 'Submitted';
+    if (titleProgress) titleProgress.textContent = 'In Progress';
+    if (titleResolved) titleResolved.textContent = 'Resolved';
   }
 }
 
@@ -1255,14 +1256,91 @@ async function fetchAndDisplayComplaints(token, currentUser) {
       allComplaints = result.data.complaints || [];
       updateDashboardRoleUI(currentUser);
       updateDashboardStats(allComplaints);
+      renderFeaturedTrackingCard(allComplaints, token);
       renderComplaintsTable(allComplaints, token, currentUser);
       initSearchAndFilter(allComplaints, token, currentUser);
       loadStaffPerformanceSection(token, currentUser);
     } else {
-      tbody.innerHTML = `<tr><td colspan="9" style="text-align: center; color: var(--danger); padding: 2rem;">${result.message || 'Error'}</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--ink); padding: 2rem;">${result.message || 'Error'}</td></tr>`;
     }
   } catch (err) {
-    tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; color: var(--danger); padding: 2rem;">Backend server disconnected</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: var(--ink); padding: 2rem;">Backend server disconnected</td></tr>';
+  }
+}
+
+function renderFeaturedTrackingCard(complaints, token) {
+  const container = document.getElementById('featuredTrackingSection');
+  if (!container) return;
+
+  if (!complaints || complaints.length === 0) {
+    container.style.display = 'none';
+    container.innerHTML = '';
+    return;
+  }
+
+  // Prefer the latest non-rejected active complaint, else the latest complaint
+  const featured = complaints.find(c => (c.Status || '').toUpperCase() !== 'REJECTED') || complaints[0];
+  const status = (featured.Status || 'PENDING').toUpperCase();
+  const statusOrder = { PENDING: 1, ASSIGNED: 2, IN_PROGRESS: 3, RESOLVED: 4, REJECTED: 1 };
+  const currentStep = statusOrder[status] || 1;
+
+  let badgeClass = 'badge-pending';
+  if (status === 'ASSIGNED') badgeClass = 'badge-assigned';
+  if (status === 'IN_PROGRESS') badgeClass = 'badge-in-progress';
+  if (status === 'RESOLVED') badgeClass = 'badge-resolved';
+  if (status === 'REJECTED') badgeClass = 'badge-rejected';
+
+  const { buildingName, roomLabel } = parseLocationParts(featured);
+  const staffInfo = parseStaffParts(featured.assignedStaff);
+  const assignedLabel = staffInfo ? `Assigned to ${escapeSafeHtml(staffInfo.shortName)}` : 'Awaiting technician assignment';
+
+  const steps = [
+    { num: 1, label: 'Submitted' },
+    { num: 2, label: 'Assigned' },
+    { num: 3, label: 'In Progress' },
+    { num: 4, label: 'Resolved' }
+  ];
+
+  const stepperHtml = steps.map(st => {
+    const isDone = st.num <= currentStep;
+    return `
+      <div class="step-node">
+        <div class="step-circle ${isDone ? 'done' : 'pending'}">${st.num}</div>
+        <span class="step-label ${isDone ? '' : 'pending'}">${st.label}</span>
+      </div>
+    `;
+  }).join('');
+
+  container.style.display = 'flex';
+  container.innerHTML = `
+    <div class="tracking-card glass">
+      <div class="tracking-top">
+        <div>
+          <div style="font-size: 13px; color: var(--ink-secondary); margin-bottom: 4px;">Latest Ticket #${featured.ComplaintID}</div>
+          <h3 class="tracking-title">${escapeSafeHtml(featured.Description || 'Maintenance Request')}</h3>
+          <div class="tracking-meta">${escapeSafeHtml(buildingName)} &middot; ${escapeSafeHtml(roomLabel)} &middot; ${assignedLabel}</div>
+        </div>
+        <span class="badge-glass ${badgeClass}">${formatStatusLabel(status)}</span>
+      </div>
+
+      <div class="stepper-track">
+        ${stepperHtml}
+      </div>
+    </div>
+
+    <button type="button" id="btnFeaturedViewDetails" class="btn btn-pill-lg glass">
+      <span data-icon="eye" data-icon-size="20"></span>
+      <span>View Details</span>
+    </button>
+  `;
+
+  if (typeof window.hydrateIcons === 'function') {
+    window.hydrateIcons(container);
+  }
+
+  const btnDetails = document.getElementById('btnFeaturedViewDetails');
+  if (btnDetails) {
+    btnDetails.addEventListener('click', () => openDetailsModal(featured, token));
   }
 }
 
@@ -1332,9 +1410,9 @@ function formatPriorityDisplay(priority) {
 function formatStatusLabel(status) {
   const s = (status || 'PENDING').toUpperCase();
   const labels = {
-    PENDING: 'Pending',
+    PENDING: 'Submitted',
     ASSIGNED: 'Assigned',
-    IN_PROGRESS: 'In progress',
+    IN_PROGRESS: 'In Progress',
     RESOLVED: 'Resolved',
     REJECTED: 'Rejected'
   };
@@ -1572,7 +1650,7 @@ function renderComplaintsTable(complaints, token, currentUser) {
     return `
       <tr>
         <td>
-          <a href="javascript:void(0)" class="ticket-link-id mono" data-id="${c.ComplaintID}" style="font-weight: 700; color: var(--text-muted); text-decoration: none;">
+          <a href="javascript:void(0)" class="ticket-link-id mono" data-id="${c.ComplaintID}" style="font-weight: 600; color: var(--ink-secondary); text-decoration: none;">
             #${c.ComplaintID}
           </a>
         </td>
@@ -1589,16 +1667,13 @@ function renderComplaintsTable(complaints, token, currentUser) {
           </div>
         </td>
         <td>
-          <span class="priority-dot-wrap priority-text-${prio.cls}">
-            <span class="priority-dot ${prio.cls}"></span>
-            <span>${prio.label}</span>
-          </span>
+          <span class="priority-chip">${prio.label}</span>
         </td>
         <td><span class="badge-glass ${badgeClass}">${formatStatusLabel(status)}</span></td>
         <td>${assignedHtml}</td>
         <td>
           <div class="cell-stack">
-            <span style="color: var(--text-secondary); font-size: 0.84rem; font-weight: 500;">${dt.dateStr}</span>
+            <span style="color: var(--ink); font-size: 14px; font-weight: 500;">${dt.dateStr}</span>
             <span class="cell-secondary mono">${dt.timeStr}</span>
           </div>
         </td>
@@ -1646,10 +1721,7 @@ function renderComplaintsTable(complaints, token, currentUser) {
           </div>
 
           <div class="complaint-card-meta">
-            <span class="priority-dot-wrap priority-text-${prio.cls}">
-              <span class="priority-dot ${prio.cls}"></span>
-              <span>${prio.label}</span>
-            </span>
+            <span class="priority-chip">${prio.label}</span>
             <span>${escapeSafeHtml(assigneeShort)}</span>
             <span class="mono">${dt.fullStr}</span>
           </div>
@@ -1790,7 +1862,7 @@ function openDetailsModal(c, token) {
   const priorityBadge = document.getElementById('detailsPriorityBadge');
 
   if (titleEl) titleEl.textContent = `Ticket #${c.ComplaintID}`;
-  
+
   const status = (c.Status || 'PENDING').toUpperCase();
   let badgeClass = 'badge-pending';
   if (status === 'ASSIGNED') badgeClass = 'badge-assigned';
@@ -1799,13 +1871,13 @@ function openDetailsModal(c, token) {
   if (status === 'REJECTED') badgeClass = 'badge-rejected';
 
   if (statusBadge) {
-    statusBadge.textContent = status;
+    statusBadge.textContent = formatStatusLabel(status);
     statusBadge.className = `badge-glass ${badgeClass}`;
   }
 
   if (priorityBadge) {
-    priorityBadge.textContent = c.Priority || 'MEDIUM';
-    priorityBadge.className = `badge-glass ${c.Priority === 'URGENT' || c.Priority === 'HIGH' ? 'badge-rejected' : 'badge-assigned'}`;
+    priorityBadge.textContent = formatPriorityDisplay(c.Priority).label;
+    priorityBadge.className = 'priority-chip';
   }
 
   // Info Cards
@@ -1870,7 +1942,7 @@ function openDetailsModal(c, token) {
       if (logStatus === 'RESOLVED') { logBadge = 'badge-resolved'; dotType = 'resolved'; }
       if (logStatus === 'REJECTED') { logBadge = 'badge-rejected'; dotType = 'rejected'; }
 
-      const timeStr = log.CreatedAt 
+      const timeStr = log.CreatedAt
         ? new Date(log.CreatedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
         : 'Timestamp not recorded';
 
@@ -1907,7 +1979,7 @@ function openDetailsModal(c, token) {
           renderTimeline(res.data.complaint.statusLogs);
         }
       })
-      .catch(() => {});
+      .catch(() => { });
   }
 
   modal.classList.add('active');
@@ -1993,7 +2065,7 @@ async function openAssignModal(c, token) {
   const roomName = c.room ? `${c.room.building ? c.room.building.Name + ' — ' : ''}Room ${c.room.RoomNumber}` : `Room #${c.RoomID}`;
   const catName = c.category ? c.category.Name : 'General';
   document.getElementById('assignComplaintMeta').textContent = `Ticket #${c.ComplaintID} | ${roomName} | ${catName}`;
-  
+
   const priorityEl = document.getElementById('assignComplaintPriority');
   if (priorityEl) {
     priorityEl.textContent = (c.Priority || 'MEDIUM').toUpperCase();
@@ -2150,7 +2222,7 @@ function initExportCSV() {
 
     try {
       const headers = ['Ticket ID', 'Category', 'Location', 'Issue Details', 'Priority', 'Status', 'Assigned Staff', 'Submitted At'];
-      
+
       const escapeCSV = (str) => {
         if (str === null || str === undefined) return '""';
         return `"${String(str).replace(/"/g, '""').replace(/\r?\n/g, ' ')}"`;
@@ -2269,13 +2341,13 @@ function renderAdminStaffTierList(section, data) {
   const cardsHtml = staffTiers.length === 0
     ? '<p style="color: var(--text-muted); font-size: 0.9rem;">No maintenance staff accounts found.</p>'
     : staffTiers.map(s => {
-        const tier = s.tierInfo || {};
-        const tierIconName = getTierIconName(tier.tier);
-        const nextHint = tier.nextTierAt !== null
-          ? `${tier.remainingToNext} more to Tier ${tier.level === 1 ? 'C' : tier.level === 2 ? 'B' : tier.level === 3 ? 'A' : 'S'} (Lv.${tier.level + 1})`
-          : 'Max Performance Tier Reached';
+      const tier = s.tierInfo || {};
+      const tierIconName = getTierIconName(tier.tier);
+      const nextHint = tier.nextTierAt !== null
+        ? `${tier.remainingToNext} more to Tier ${tier.level === 1 ? 'C' : tier.level === 2 ? 'B' : tier.level === 3 ? 'A' : 'S'} (Lv.${tier.level + 1})`
+        : 'Max Performance Tier Reached';
 
-        return `
+      return `
           <div class="tier-row-card">
             <div class="tier-card-top">
               <div class="tier-staff-identity">
@@ -2311,13 +2383,13 @@ function renderAdminStaffTierList(section, data) {
             </div>
           </div>
         `;
-      }).join('');
+    }).join('');
 
   section.innerHTML = `
-    <div class="tier-panel">
+    <div class="tier-panel glass">
       <div class="tier-panel-header">
         <div>
-          <div class="tier-panel-title">${iconSvg('trophy', 20)} <span>Staff Performance &amp; Tier List</span></div>
+          <div class="tier-panel-title">${iconSvg('trophy', 22)} <span>Staff Performance &amp; Tier List</span></div>
           <div class="tier-panel-subtitle">Technician ranking and capability levels calculated from resolved campus work orders (Admin Only).</div>
         </div>
         <div class="tier-legend-bar">${legendHtml}</div>
@@ -2340,7 +2412,7 @@ function renderStaffPersonalPerformance(section, data) {
     : 'Maximum Tier S Master Level Achieved';
 
   section.innerHTML = `
-    <div class="staff-profile-tier-card">
+    <div class="staff-profile-tier-card glass">
       <div class="staff-profile-left">
         <div class="staff-level-emblem">${iconSvg(tierIconName, 26)}</div>
         <div style="min-width: 0; flex: 1;">
@@ -2348,14 +2420,14 @@ function renderStaffPersonalPerformance(section, data) {
             <span class="tier-badge ${escapeSafeHtml(tier.badgeClass || 'tier-d')}">
               Tier ${escapeSafeHtml(tier.tier || 'D')} &bull; Level ${tier.level || 1} — ${escapeSafeHtml(tier.title || 'Technician')}
             </span>
-            <span class="mono" style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600;">
+            <span class="mono" style="font-size: 12px; color: var(--ink-secondary); font-weight: 600;">
               Team Rank #${p.rank} of ${p.totalStaffCount}
             </span>
           </div>
-          <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--text-main); margin-bottom: 2px;">
+          <h3 style="font-size: 20px; font-weight: 600; color: var(--ink); margin-bottom: 2px;">
             ${escapeSafeHtml(p.name)}
           </h3>
-          <div class="mono" style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 10px;">
+          <div class="mono" style="font-size: 13px; color: var(--ink-secondary); margin-bottom: 10px;">
             ${escapeSafeHtml(p.email)} &bull; ${escapeSafeHtml(p.phone)}
           </div>
           <div class="tier-progress-wrap">
@@ -2372,11 +2444,11 @@ function renderStaffPersonalPerformance(section, data) {
 
       <div class="staff-profile-stats">
         <div class="staff-mini-stat">
-          <div class="staff-mini-stat-val" style="color: var(--success);">${p.resolvedCount}</div>
+          <div class="staff-mini-stat-val">${p.resolvedCount}</div>
           <div class="staff-mini-stat-lbl">Problems Solved</div>
         </div>
         <div class="staff-mini-stat">
-          <div class="staff-mini-stat-val" style="color: var(--primary-light);">Lv.${tier.level || 1}</div>
+          <div class="staff-mini-stat-val">Lv.${tier.level || 1}</div>
           <div class="staff-mini-stat-lbl">Current Level</div>
         </div>
         <div class="staff-mini-stat">

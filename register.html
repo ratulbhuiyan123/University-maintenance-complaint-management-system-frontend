@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <script>
-    (function() {
-      var theme = localStorage.getItem('campuscare-theme') || 'dark';
+    (function () {
+      var theme = localStorage.getItem('campuscare-theme') || 'light';
       document.documentElement.setAttribute('data-theme', theme);
       if (theme === 'dark') document.documentElement.classList.add('dark');
 
@@ -18,59 +19,62 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Create Account — CampusCare</title>
   <link rel="stylesheet" href="css/style.css">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C8E0F4' stroke-width='2'><path d='M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z'/></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230066cc' stroke-width='1.8'><path d='M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z'/></svg>">
 </head>
+
 <body>
 
-  <nav class="navbar">
-    <div class="navbar-inner">
-      <a href="index.html" class="nav-brand">
-        <div class="nav-brand-icon" data-icon="building" data-icon-size="20"></div>
-        <div class="nav-brand-title">
-          <h2>CampusCare</h2>
-          <span>University Facility Portal</span>
-        </div>
-      </a>
+  <div class="nav-sticky-wrap">
+    <nav class="navbar glass">
+      <div class="navbar-inner">
+        <a href="index.html" class="nav-brand">
+          <div class="nav-brand-icon" data-icon="building" data-icon-size="22"></div>
+          <div class="nav-brand-title">
+            <h2>CampusCare</h2>
+            <span>Northern University</span>
+          </div>
+        </a>
 
-      <div class="nav-mobile-actions">
-        <button type="button" class="theme-toggle-btn" id="themeToggleBtnMobile" title="Switch Theme" aria-label="Toggle theme">
-          <span class="theme-icon" data-icon="moon" data-icon-size="16"></span>
-        </button>
-        <button type="button" class="nav-hamburger-btn" id="navHamburgerBtn" title="Toggle navigation menu" aria-label="Toggle navigation menu" aria-expanded="false">
-          <span class="hamburger-bar"></span>
-          <span class="hamburger-bar"></span>
-          <span class="hamburger-bar"></span>
-        </button>
-      </div>
-
-      <ul class="nav-links" id="navLinks">
-        <li><a href="index.html"><span data-icon="home" data-icon-size="16"></span> Home</a></li>
-        <li><a href="dashboard.html"><span data-icon="dashboard" data-icon-size="16"></span> Dashboard</a></li>
-        <li><a href="new-complaint.html"><span data-icon="plusCircle" data-icon-size="16"></span> New Report</a></li>
-        <li class="nav-theme-desktop">
-          <button type="button" class="theme-toggle-btn" id="themeToggleBtn" title="Switch Theme" aria-label="Toggle theme">
-            <span class="theme-icon" data-icon="moon" data-icon-size="15"></span>
-            <span class="theme-label">Dark</span>
+        <div class="nav-mobile-actions">
+          <button type="button" class="theme-toggle-btn" id="themeToggleBtnMobile" title="Adjust Scrim Contrast" aria-label="Toggle contrast">
+            <span class="theme-icon" data-icon="sun" data-icon-size="18"></span>
           </button>
-        </li>
-        <li>
-          <span id="navUserBadge" style="display: none;"></span>
-        </li>
-        <li><a href="login.html" id="logoutBtn" class="btn-nav-action">Sign In</a></li>
-      </ul>
-    </div>
-  </nav>
+          <button type="button" class="nav-hamburger-btn" id="navHamburgerBtn" title="Toggle navigation menu" aria-label="Toggle navigation menu" aria-expanded="false">
+            <span class="hamburger-bar"></span>
+            <span class="hamburger-bar"></span>
+            <span class="hamburger-bar"></span>
+          </button>
+        </div>
+
+        <ul class="nav-links" id="navLinks">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="dashboard.html">Dashboard</a></li>
+          <li><a href="new-complaint.html">New Complaint</a></li>
+          <li class="nav-theme-desktop">
+            <button type="button" class="theme-toggle-btn" id="themeToggleBtn" title="Adjust Scrim Contrast" aria-label="Toggle contrast">
+              <span class="theme-icon" data-icon="sun" data-icon-size="18"></span>
+              <span class="theme-label">Light</span>
+            </button>
+          </li>
+          <li>
+            <span id="navUserBadge" style="display: none;"></span>
+          </li>
+          <li><a href="login.html" id="logoutBtn" class="btn-nav-action">Sign In</a></li>
+        </ul>
+      </div>
+    </nav>
+  </div>
 
   <main class="main-content">
-    <div class="neu-panel" style="max-width: 520px; margin: 2rem auto;">
+    <form id="registerForm" class="card-action-stack" style="max-width: 540px; margin: 16px auto;">
+      <div class="form-glass-card glass">
 
-      <div style="text-align: center; margin-bottom: 1.75rem;">
-        <div class="form-header-icon" style="margin: 0 auto 0.85rem auto;" data-icon="userPlus" data-icon-size="28"></div>
-        <h1 style="font-size: 1.8rem; font-weight: 700; color: var(--text-main);">Create Account</h1>
-        <p style="color: var(--text-secondary); font-size: 0.95rem; margin-top: 4px;">Register for university facility management</p>
-      </div>
+        <div style="text-align: center; margin-bottom: 24px;">
+          <div class="form-header-icon" style="margin: 0 auto 14px auto;" data-icon="userPlus" data-icon-size="24"></div>
+          <h1 style="font-size: 32px; font-weight: 600; color: var(--ink);">Create Account</h1>
+          <p style="color: var(--ink-secondary); font-size: 16px; margin-top: 4px;">Register for Northern University facility management</p>
+        </div>
 
-      <form id="registerForm">
         <div class="form-group">
           <label class="form-label" for="regName">Full Name</label>
           <input type="text" id="regName" class="form-control-glass" placeholder="e.g. Ratul Ahmed" required />
@@ -83,11 +87,12 @@
 
         <div class="form-group">
           <label class="form-label" for="regPassword">Password</label>
-          <input type="password" id="regPassword" class="form-control-glass" placeholder="Minimum 6 characters" minlength="6" required />
+          <input type="password" id="regPassword" class="form-control-glass" placeholder="Minimum 6 characters"
+            minlength="6" required />
         </div>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-          <div class="form-group">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+          <div class="form-group" style="margin-bottom: 0;">
             <label class="form-label" for="regRole">Role</label>
             <select id="regRole" class="form-control-glass">
               <option value="STUDENT" selected>Student</option>
@@ -96,32 +101,34 @@
             </select>
           </div>
 
-          <div class="form-group">
-            <label class="form-label" for="regPhone">Phone Number (Optional)</label>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" for="regPhone">Phone (Optional)</label>
             <input type="tel" id="regPhone" class="form-control-glass" placeholder="017XXXXXXXX" />
           </div>
         </div>
 
-        <button type="submit" class="btn btn-primary btn-block" style="margin-top: 0.5rem;">
-          <span data-icon="userPlus" data-icon-size="17"></span>
-          <span>Register Account</span>
-        </button>
-      </form>
+        <div style="margin-top: 20px; text-align: center; font-size: 14px; color: var(--ink-secondary);">
+          Already registered? <a href="login.html" style="color: #ffffff; font-weight: 600; text-decoration: underline;">Sign in here</a>
+        </div>
 
-      <div style="margin-top: 1.5rem; text-align: center; font-size: 0.9rem; color: var(--text-muted);">
-        Already registered? <a href="login.html" style="color: var(--primary-light); font-weight: 600; text-decoration: none;">Sign in here</a>
       </div>
 
-    </div>
+      <!-- Separate 64px Blue Glass Submit Pill Below Card (12px gap) -->
+      <button type="submit" class="btn btn-primary btn-pill-lg glass blue">
+        <span data-icon="userPlus" data-icon-size="20"></span>
+        <span>Register Account</span>
+      </button>
+    </form>
   </main>
 
   <div class="toast-container" id="toastContainer"></div>
 
   <footer>
-    <p>&copy; 2026 University Maintenance &amp; Complaint Management System</p>
+    <p>&copy; 2026 Northern University Bangladesh &middot; CampusCare</p>
   </footer>
 
   <script src="js/icons.js"></script>
   <script src="js/app.js"></script>
 </body>
+
 </html>
